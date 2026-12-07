@@ -1,6 +1,6 @@
 # AggioBubbles (Bubble Diagram)
 
-The bubble diagram tool of Aggio Labs (*Organigramme à bulles*): one file, `index.html`, no dependencies. Read `README.md` first: it describes every feature. This file holds the **rules Samuel set** for the tool, so they are never asked again nor broken by a later change. When he sets a new rule, add it here, in its section, in the same change.
+The bubble diagram tool of Aggio Labs (*Organigramme à bulles*): the editor `app.html`, one file, no dependencies, and its home page `index.html`. Read `README.md` first: it describes every feature. This file holds the **rules Samuel set** for the tool, so they are never asked again nor broken by a later change. When he sets a new rule, add it here, in its section, in the same change.
 
 ## How to work
 
@@ -68,4 +68,5 @@ The bubble diagram tool of Aggio Labs (*Organigramme à bulles*): one file, `ind
 
 ## Direction
 
-- The tool lives in its own repository (`Aggio-Labs/AggioBubbles`, since 2026-12-07), independent of AggioAssistant, which only gets a button opening the web page. The report (*Rapport* tab, PDF and Markdown for an AI) is what an AI uses to draw the technical plan and the 3D model.
+- The tool lives in its own repository (`Aggio-Labs/AggioBubbles`, since 2026-12-07), independent of AggioAssistant, which only gets a button opening the home page (`index.html`).
+- The home page (`index.html`) is the entry of the site: it introduces the tool and leads into the editor (`app.html#new`, `app.html#example`, `app.html`). The report (*Rapport* tab, PDF and Markdown for an AI) is what an AI uses to draw the technical plan and the 3D model.

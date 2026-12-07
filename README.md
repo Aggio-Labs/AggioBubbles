@@ -4,13 +4,14 @@
 
 **Aggio Labs - Bubble Diagram** (*Organigramme à bulles*): the architectural programme of a building drawn as a bubble diagram. Each room is a bubble (area, zone, requirements), each pair of rooms a link (required, wanted, indirect, avoid). From it the tool computes a schematic plan of each floor on its lot, without AI, and a report (PDF or Markdown) to give to an AI that draws the technical plan and the 3D model.
 
-It stands on its own, independent of AggioAssistant: AggioAssistant only gets a button that opens this page.
+It stands on its own, independent of AggioAssistant: AggioAssistant only gets a button that opens the home page (`index.html`), which leads into the editor (`app.html`).
 
-**Status: prototype.** Open `index.html` in a browser: no build, no dependency, no server.
+**Status: prototype.** Open `index.html` (the home page) or `app.html` (the editor) in a browser: no build, no dependency, no server.
 
 | File | What it holds |
 |---|---|
-| `index.html` | The editor: projects, diagram, plan, adjacency matrix, areas, room data sheets, report, JSON import and export |
+| `index.html` | The home page, the entry of the site: introduces the tool (French or English) and leads into it: a new project (`app.html#new`), the example (`app.html#example`) or the projects kept in the browser; *Fichier > Accueil* comes back to it |
+| `app.html` | The editor: projects, diagram, plan, adjacency matrix, areas, room data sheets, report, JSON import and export |
 | `programme.schema.json` | The format `aggioassistant.programme/1` (JSON Schema), SI units |
 | `exemple-maison.json` | A sample house, also held inline by the editor |
 | `CLAUDE.md` | The rules the plan follows, set by the designer, kept up to date with each new rule |
