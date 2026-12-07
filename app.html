@@ -234,6 +234,7 @@ dialog textarea { height: 50vh; font-family: Consolas, monospace; font-size: 12p
         <label class="creat" title="Chaque logement découpé en ses pièces, ou seulement les suites"><input id="planDetailC" type="checkbox" style="width:auto"> Vue détaillée</label>
         <label class="creat" title="Ce que change Autre variante : peu satisfait, la forme du bâtiment ; à moitié, l'arrangement des pièces ; satisfait, quelques pièces déplacées">Satisfaction <input id="planSatis" type="range" min="0" max="100" step="5"> <span id="planSatisV"></span></label>
         <button id="planNext" title="Une autre proposition, selon la satisfaction">Autre variante</button>
+        <button id="planConfig" title="Réglages du plan : dimensions minimales des pièces">Configuration</button>
         <button id="planSave" class="primary" title="Garder ce plan dans le programme, pour le rapport et AutoCAD">Enregistrer le plan</button>
         <button id="planSvgB" title="Image vectorielle, pour un rapport">SVG</button>
         <button id="planDxfB" title="Polylignes et textes, pour AutoCAD">DXF</button>
@@ -4490,9 +4491,12 @@ function opt(map, v) { return Object.entries(map).map(([k, n]) => `<option value
 function renderWin() {
   const w = $("win"), b = $("winBody");
   const r = win && win.type === "room" ? roomById(win.id) : null, l = win && win.type === "link" ? doc.links[win.i] : null;
-  if (!r && !l) { win = null; w.classList.remove("open"); return; }
+  const cfg = win && win.type === "config";
+  if (!r && !l && !cfg) { win = null; w.classList.remove("open"); $("planConfig").classList.remove("on"); return; }
   w.classList.add("open");
-  if (r) { $("winTitle").textContent = r.name; $("winDot").style.background = r.isModel ? "#7048e8" : colorOf(r); if (r.isModel) modelPanel(b, r); else roomPanel(b, r); }
+  $("winDel").hidden = cfg; $("planConfig").classList.toggle("on", cfg);
+  if (cfg) { $("winTitle").textContent = "Configuration du plan"; $("winDot").style.background = "transparent"; configPanel(b); }
+  else if (r) { $("winTitle").textContent = r.name; $("winDot").style.background = r.isModel ? "#7048e8" : colorOf(r); if (r.isModel) modelPanel(b, r); else roomPanel(b, r); }
   else { const A = roomById(l.a), B = roomById(l.b); $("winTitle").textContent = `${A?.name || l.a} ↔ ${B?.name || l.b}`; $("winDot").style.background = "transparent"; linkPanel(b, l); }
   placeWin();
 }
@@ -4500,7 +4504,7 @@ function openWin(target) {
   win = target; sel = target.type === "room" ? { type: "room", id: target.id } : { type: "link", i: target.i };
   render();
 }
-function closeWin() { win = null; $("win").classList.remove("open"); }
+function closeWin() { win = null; $("win").classList.remove("open"); $("planConfig").classList.remove("on"); }
 function placeWin() {
   const w = $("win"), W = window.innerWidth, H = window.innerHeight;
   if (!winPos) {
@@ -4709,6 +4713,31 @@ function siteProblems() {
   }
   return out;
 }
+// ---------- plan configuration ----------
+// The settings of the plan, in a floating window opened from the Plan tab (Configuration). Each entry
+// of CONFIG_SECTIONS is one section: its title, its HTML from the project, and the binding of its fields.
+// A new setting of the plan is a new entry here.
+const CONFIG_SECTIONS = [
+  { title: "Dimensions minimales",
+    html: (p) => `<p class="hint">Par type de pièce, la largeur la plus étroite et la superficie qu'une pièce doit avoir ; le plan s'y tient et signale ce qui n'y est pas.</p>
+    <table class="mins"><tr><th>Type</th><th>Largeur (m)</th><th>m²</th></tr>
+    ${ROOM_MINIMUMS.map((m) => { const o = (p.minimums || {})[m.id] || {}; return `<tr title="${esc(m.src)}"><td>${esc(tr(m.name))}</td><td><input data-min="${m.id}" data-f="minWidth" type="number" step="0.05" min="0" value="${esc(o.minWidth ?? m.minWidth)}"></td><td><input data-min="${m.id}" data-f="minArea" type="number" step="0.5" min="0" value="${esc(o.minArea ?? m.minArea ?? "")}" placeholder="—"></td></tr>`; }).join("")}</table>
+    <p class="hint">Sources : Code national du bâtiment (partie 9), Code du bâtiment de l'Ontario 9.5, SHQ Cadre normatif 2025, pratique courante ; survole une ligne pour la sienne.</p>`,
+    bind: (s, p) => s.querySelectorAll("[data-min]").forEach((i) => i.addEventListener("change", () => {
+      const k = ROOM_MINIMUMS.find((m) => m.id === i.dataset.min), f = i.dataset.f, v = i.value === "" ? undefined : num(i.value);
+      const all = p.minimums = p.minimums || {}, o = all[k.id] = all[k.id] || {};
+      if (v === undefined || v === k[f]) delete o[f]; else o[f] = v;
+      if (!Object.keys(o).length) delete all[k.id];
+      if (!Object.keys(all).length) delete p.minimums;
+      changed(false);
+    })) }
+];
+function configPanel(s) {
+  const p = doc.project;
+  s.innerHTML = CONFIG_SECTIONS.map((c) => `<section><h2>${esc(c.title)}</h2>${c.html(p)}</section>`).join("");
+  for (const c of CONFIG_SECTIONS) c.bind(s, p);
+}
+function openConfig() { if (win && win.type === "config") closeWin(); else { win = { type: "config" }; renderWin(); } }
 function projectPanel(s) {
   const p = doc.project;
   s.innerHTML = `<section><h2>Projet</h2>
@@ -4734,11 +4763,6 @@ function projectPanel(s) {
     <table class="mins"><tr><th>Cage</th><th>Largeur (m)</th><th>Longueur (m)</th></tr>
     ${SHAFTS.map((k) => { const o = (p.shafts || {})[k.id] || {}; return `<tr title="${esc(k.src)}"><td>${esc(k.name)}</td><td><input data-shaft="${k.id}" data-f="w" type="number" step="0.05" min="1" value="${esc(o.w ?? k.w)}"></td><td><input data-shaft="${k.id}" data-f="d" type="number" step="0.05" min="1" value="${esc(o.d ?? k.d)}"></td></tr>`; }).join("")}</table>
     <p class="hint">Survole une ligne pour sa source (CNB, CCQ chapitre Bâtiment, CSA B44).</p></section>
-    <section><h2>Dimensions minimales</h2>
-    <p class="hint">Par type de pièce, la largeur la plus étroite et la superficie qu'une pièce doit avoir ; le plan s'y tient et signale ce qui n'y est pas.</p>
-    <table class="mins"><tr><th>Type</th><th>Largeur (m)</th><th>m²</th></tr>
-    ${ROOM_MINIMUMS.map((m) => { const o = (p.minimums || {})[m.id] || {}; return `<tr title="${esc(m.src)}"><td>${esc(tr(m.name))}</td><td><input data-min="${m.id}" data-f="minWidth" type="number" step="0.05" min="0" value="${esc(o.minWidth ?? m.minWidth)}"></td><td><input data-min="${m.id}" data-f="minArea" type="number" step="0.5" min="0" value="${esc(o.minArea ?? m.minArea ?? "")}" placeholder="—"></td></tr>`; }).join("")}</table>
-    <p class="hint">Sources : Code national du bâtiment (partie 9), Code du bâtiment de l'Ontario 9.5, SHQ Cadre normatif 2025, pratique courante ; survole une ligne pour la sienne.</p></section>
     <section><h2>Zones</h2>
     ${zones().map((z, i) => `<div class="row" style="margin-bottom:4px"><input type="color" data-z="${i}" data-f="color" value="${esc(z.color || "#adb5bd")}" style="flex:0 0 36px;padding:0;height:28px">
       <input data-z="${i}" data-f="name" value="${esc(z.name)}"><select data-z="${i}" data-f="privacy" style="flex:0 0 100px">${opt({ public: "Public", "semi-private": "Semi-privé", private: "Privé" }, z.privacy)}</select></div>`).join("")}
@@ -4777,14 +4801,6 @@ function projectPanel(s) {
     if (v === undefined || v === k[f]) delete o[f]; else o[f] = v;
     if (!Object.keys(o).length) delete all[k.id];
     if (!Object.keys(all).length) delete p.shafts;
-    changed(false);
-  }));
-  s.querySelectorAll("[data-min]").forEach((i) => i.addEventListener("change", () => {
-    const k = ROOM_MINIMUMS.find((m) => m.id === i.dataset.min), f = i.dataset.f, v = i.value === "" ? undefined : num(i.value);
-    const all = p.minimums = p.minimums || {}, o = all[k.id] = all[k.id] || {};
-    if (v === undefined || v === k[f]) delete o[f]; else o[f] = v;
-    if (!Object.keys(o).length) delete all[k.id];
-    if (!Object.keys(all).length) delete p.minimums;
     changed(false);
   }));
   s.querySelectorAll("[data-z]").forEach((i) => i.addEventListener("change", () => {
@@ -7540,6 +7556,7 @@ $("bPrint").onclick = () => window.print();
 $("bReportPrint").onclick = () => window.print();
 $("bReportText").onclick = () => { openJson(reportText(), ""); $("jTitle").textContent = "Rapport pour l'IA (texte)"; $("jApply").hidden = true; };
 document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => showView(b.dataset.view)));
+$("planConfig").onclick = openConfig;
 window.addEventListener("resize", () => applyView());
 
 // Interface for the palette and the tests: read or replace the programme.

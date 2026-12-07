@@ -8,6 +8,7 @@ The bubble diagram tool of Aggio Labs (*Organigramme à bulles*): the editor `ap
 - After a change to the plan, run every template in every form (bar, L, T, U, court, split, fluid) at creativity 0 and 60, and compare the problems listed with the run before: no new error, no new flaw.
 - English first in code, identifiers and docs; the interface in French and English (`APP_TITLE`: *Aggio Labs - Organigramme à bulles* / *Bubble Diagram*).
 - The UI stays as simple, dynamic and intuitive as possible: the drawing as large as possible, floating draggable windows (no docked panels), gestures (long press draws a link of the last type, tap a link to change its type, double-click or right-click opens a bubble's window).
+- The settings of the plan live in its *Configuration* window (button of the Plan tab, floating like the others), one section each (`CONFIG_SECTIONS`), not in the Projet tab.
 
 ## The plan comes from the diagram
 
