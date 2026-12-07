@@ -25,6 +25,11 @@
           "description": "Minimum functional dimensions changed for this project, by kind of room (living, dining, kitchen, main-bedroom, bedroom, bathroom, powder-room, laundry, office, walk-in, garage, entry, hallway, common-corridor): the editor's defaults come from the NBC (Part 9), the Ontario Building Code 9.5, the SHQ Cadre normatif (2025) and common practice.",
           "additionalProperties": { "type": "object", "properties": { "minWidth": { "type": "number", "description": "Narrowest side, m." }, "minArea": { "type": "number", "description": "Area, m2." } } }
         },
+        "doorWidths": {
+          "type": "object",
+          "description": "Typical door width changed for this project, by kind of room (dwelling, stair, walk-in, powder-room, bathroom, laundry, lockers, storage, service, entry, garage, bedroom, office, corridor, hallway, other), m. The editor's defaults, in inches: entry, dwelling, stair, corridor, lockers and service rooms 36, bedroom, office, garage, hallway and others 32, bathroom and laundry 30, walk-in, powder room and storage 28.",
+          "additionalProperties": { "type": "number" }
+        },
         "grossFactor": { "type": "number", "minimum": 1, "description": "Gross to net ratio (walls, circulation), set by the type of building: about 1.10 single-family (open plans), 1.15 multiplex, 1.20 apartment tower, more for commercial." },
         "autoCirculation": { "type": "boolean", "description": "false turns off the circulation rule: on each floor where 3 rooms or more (2 dwellings or more) must each be reached on their own, a passage (house) or common corridor (other buildings) is added and linked. Default true." },
         "circulationOff": { "type": "array", "items": { "type": "string" }, "description": "Levels whose circulation the user deleted: the rule leaves them alone." },
@@ -138,6 +143,7 @@
           "exterior": { "type": "boolean", "description": "Outside the gross area: terrace, balcony, yard, garage, parking." },
           "orientation": { "type": "array", "items": { "enum": ["north", "east", "south", "west"] } },
           "minWidth": { "type": "number", "description": "Minimum width, m." },
+          "doorWidth": { "type": "number", "description": "Width of this room's door, m (shown in inches); else the typical width of its kind (project.doorWidths)." },
           "requirements": {
             "type": "array",
             "description": "Options and requirements (room data sheet).",

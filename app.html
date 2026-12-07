@@ -4341,6 +4341,7 @@ function renderSheets() {
       r.vertical ? "dessert " + levelsOf(r).map((i) => levelById(i)?.name).filter(Boolean).join(", ") : lv ? lv.name : null, r.circulation ? "circulation, superficie calculée sur le plan" : r.vertical ? (() => { const x = shaftDims(r); return `cage ${fmt(x.w)} × ${fmt(x.d)} m, ${fmt(x.w * x.d)} m² par étage`; })() : (r.count > 1 ? r.count + " × " : "") + fmt(r.area) + " m²",
       r.areaMin || r.areaMax ? `de ${fmt(r.areaMin || r.area)} à ${fmt(r.areaMax || r.area)} m²` : null,
       r.minWidth ? `largeur min. ${fmt(r.minWidth)} m` : null,
+      r.circulation || r.isModel ? null : `porte ${inches(roomDoorWidth(r))} po`,
       r.orientation && r.orientation.length ? "orientée " + r.orientation.map((d) => DIRS[d]).join(", ") : null,
       r.unit ? "logement" : null, r.isEntrance ? "entrée" : null, r.exterior ? "hors brut" : null].filter(Boolean).join(" · ");
     const reqs = (r.requirements || []).map((q) => `<li><b>${esc(PRIOS[q.priority || "wanted"])}</b> · ${esc(CATS[q.category] || "Autre")} : ${esc(q.text)}</li>`).join("");
@@ -4377,7 +4378,8 @@ const REPORT_RULES = [
   "Un corridor ne passe jamais par un escalier ; escaliers et ascenseurs voisins forment un seul bloc, murs alignés.",
   "Passages et corridors : le minimum qui relie les pièces, à leur largeur minimale.",
   "Chambres, séjours et logements touchent toujours un mur extérieur ; une pièce liée à un balcon touche la façade.",
-  "Liens obligatoires : pièces adjacentes avec la porte ou l'ouverture indiquée ; à éviter : pièces séparées."
+  "Liens obligatoires : pièces adjacentes avec la porte ou l'ouverture indiquée ; à éviter : pièces séparées.",
+  "Portes : la largeur typique de la pièce desservie (colonne « Porte », en pouces), celle de la plus petite des deux pièces hors circulation."
 ];
 // The rooms of a floor on the plan: each room (or dwelling) once, its area and the size of its largest part.
 function reportCellRows(P) {
@@ -4408,12 +4410,12 @@ function renderReport() {
     ["Côté rue", DIRS[p.streetSide] || "—"], ["Nord", (p.northAngle || 0) + "°"]];
   h += `<h2>Site</h2><table>${siteRows.map(row).join("")}</table>`;
   h += `<h2>Étages</h2><table><tr><th>Étage</th><th class="n">Élévation (m)</th><th class="n">Nombre</th><th class="n">m² nets</th></tr>${doc.levels.map((l) => row([l.name, l.elevation ?? 0, l.count || 1, doc.rooms.filter((r) => !r.exterior && !isModelItem(r) && onLevel(r, l.id)).reduce((a, r) => a + (r.vertical ? shaftArea(r) : r.area) * (r.count || 1), 0)])).join("")}</table>`;
-  h += `<h2>Pièces</h2><table><tr><th>Pièce</th><th>Zone</th><th>Étage</th><th class="n">Nombre</th><th class="n">m² chacune</th><th class="n">Largeur min. (m)</th><th>Remarques</th></tr>${rooms.map((r) => {
+  h += `<h2>Pièces</h2><table><tr><th>Pièce</th><th>Zone</th><th>Étage</th><th class="n">Nombre</th><th class="n">m² chacune</th><th class="n">Largeur min. (m)</th><th class="n">Porte (po)</th><th>Remarques</th></tr>${rooms.map((r) => {
     const z = zoneOf(r), lv = r.vertical ? levelsOf(r).map((i) => levelById(i)?.name).filter(Boolean).join(", ") : levelById(levelsOf(r)[0])?.name;
     const notes = [roomCategory(r) ? ROOM_CATEGORIES[roomCategory(r)].toLowerCase() : null, r.vertical ? (() => { const x = shaftDims(r); return `cage ${fmt(x.w)} × ${fmt(x.d)} m`; })() : null, r.circulation ? "circulation, taille selon le plan" : null,
       r.unit ? "logement" + (modelOf(r) ? ", modèle « " + modelOf(r).name + " »" : "") : null, r.isEntrance ? "entrée" : null, r.exterior ? "hors brut" : null,
       r.orientation && r.orientation.length ? "orientée " + r.orientation.map((d) => DIRS[d]).join(", ") : null, ...(r.requirements || []).map((q) => `${PRIOS[q.priority || "wanted"]} : ${q.text}`), r.notes || null].filter(Boolean).join(" · ");
-    return row([r.name, z ? z.name : "—", lv || "—", r.vertical ? 1 : r.count || 1, r.circulation ? "—" : r.vertical ? shaftArea(r) : r.area, roomMinWidth(r) || "—", notes]);
+    return row([r.name, z ? z.name : "—", lv || "—", r.vertical ? 1 : r.count || 1, r.circulation ? "—" : r.vertical ? shaftArea(r) : r.area, roomMinWidth(r) || "—", r.circulation ? "—" : String(inches(roomDoorWidth(r))), notes]);
   }).join("")}</table>`;
   const linkRows = (list) => list.map((l) => { const a = roomById(l.a), b = roomById(l.b); return row([a ? a.name : "?", b ? b.name : "?", RELATIONS[l.relation]?.name || l.relation, l.kind && l.kind !== "any" ? KINDS[l.kind] : "—", l.note || ""]); }).join("");
   const head = "<tr><th>Pièce</th><th>Pièce</th><th>Relation</th><th>Nature</th><th>Note</th></tr>";
@@ -4423,7 +4425,7 @@ function renderReport() {
     for (const m of models) {
       const items = doc.rooms.filter((r) => r.inModel === m.id), ids = new Set(items.map((r) => r.id));
       const applied = doc.rooms.filter((r) => r.unit && modelOf(r) === m).map((r) => r.name);
-      h += `<h3>${esc(m.name)} · ${modelCount(m)} logements${applied.length ? " (" + esc(applied.join(", ")) + ")" : ""}</h3><table><tr><th>Pièce</th><th class="n">m²</th><th class="n">Largeur min. (m)</th></tr>${items.map((r) => row([r.name, r.circulation ? "—" : r.area, roomMinWidth(r) || "—"])).join("")}</table>
+      h += `<h3>${esc(m.name)} · ${modelCount(m)} logements${applied.length ? " (" + esc(applied.join(", ")) + ")" : ""}</h3><table><tr><th>Pièce</th><th class="n">m²</th><th class="n">Largeur min. (m)</th><th class="n">Porte (po)</th></tr>${items.map((r) => row([r.name, r.circulation ? "—" : r.area, roomMinWidth(r) || "—", r.circulation ? "—" : String(inches(roomDoorWidth(r)))])).join("")}</table>
         <table>${head}${linkRows(doc.links.filter((l) => ids.has(l.a) && ids.has(l.b)))}</table>`;
     }
   }
@@ -4449,6 +4451,7 @@ function reportText() {
     "## Site", `- Terrain : ${site.frontage && site.depth ? `${fmt(site.frontage)} × ${fmt(site.depth)} m` : "—"}`,
     `- Marges avant / arrière / gauche / droite : ${[sb.front, sb.rear, sb.left, sb.right].map((x) => (x === undefined ? "—" : fmt(x) + " m")).join(" / ")}`,
     `- Aire constructible : ${c.envelope ? `${fmt(c.w)} × ${fmt(c.d)} m` : "—"}`, `- Étages max. : ${site.maxStoreys || "—"} · côté rue : ${DIRS[p.streetSide] || "—"} · nord : ${p.northAngle || 0}°`, "",
+    "## Largeur des portes", ...(() => { const by = new Map(); for (const r of doc.rooms) if (!r.circulation && !r.isModel && !r.exterior) { const k = inches(roomDoorWidth(r)) + " po (" + Math.round(roomDoorWidth(r) * 1000) + " mm)"; (by.get(k) || by.set(k, new Set()).get(k)).add(r.name); } return [...by].map(([k, n]) => `- ${k} : ${[...n].join(", ")}`); })(), "",
     "## Superficies", `- Nette : ${fmt(t.net)} m² · brute estimée : ${fmt(t.gross)} m² (× ${fmt(t.f)})${t.units ? ` · ${t.units} logements` : ""}`, ""];
   if (plans.length) {
     L.push(`## Plan schématique (forme : ${PLAN_FORMS[B.form] || B.form})`);
@@ -4634,6 +4637,41 @@ function roomNorm(r) {
 }
 function roomMinWidth(r) { const n = roomNorm(r); return r.minWidth ?? (n ? n.minWidth : 0) ?? 0; }
 function normMinWidth(id) { const k = ROOM_MINIMUMS.find((m) => m.id === id), o = (doc.project.minimums || {})[id] || {}; return o.minWidth ?? k.minWidth; }
+// Typical door width (the leaf) of each kind of room, in inches as doors are sold here, kept in metres
+// in the programme (SI): the plan draws the door of a room at its width. The first kind matched by the
+// name wins, so a walk-in or a bathroom of a bedroom is not taken for the bedroom. The project changes
+// a kind (project.doorWidths, m), a room its own (r.doorWidth, m).
+const INCH = 0.0254;
+const DOOR_WIDTHS = [
+  { id: "dwelling", name: { en: "Dwelling entry door", fr: "Porte d'entrée de logement" }, test: (r) => !!r.unit, in: 36 },
+  { id: "stair", name: { en: "Stair, elevator", fr: "Escalier, ascenseur" }, test: (r) => !!r.vertical, in: 36 },
+  { id: "walk-in", name: { en: "Closet, walk-in", fr: "Garde-robe, walk-in" }, match: /walk-in|dressing|garde-robe|penderie|closet|placard/i, in: 28 },
+  { id: "powder-room", name: { en: "Powder room", fr: "Salle d'eau" }, match: /salle d'eau|powder|toilette|w\.?c\b/i, in: 28 },
+  { id: "bathroom", name: { en: "Bathroom", fr: "Salle de bain" }, match: /salle de bain|bathroom|ensuite/i, in: 30 },
+  { id: "laundry", name: { en: "Laundry", fr: "Buanderie" }, match: /buanderie|laundry/i, in: 30 },
+  { id: "lockers", name: { en: "Lockers", fr: "Casiers" }, match: /casier|locker/i, in: 36 },
+  { id: "service", name: { en: "Technical and service rooms", fr: "Locaux techniques et de service" }, match: /m[ée]canique|mechanical|local technique|chaufferie|[ée]lectrique|electrical|chute|d[ée]chets|recyclage|ordures|waste|garbage|v[ée]lo|bike/i, in: 36 },
+  { id: "storage", name: { en: "Storage, pantry", fr: "Rangement, garde-manger" }, match: /rangement|storage|cellier|garde-manger|pantry|remise/i, in: 28 },
+  { id: "entry", name: { en: "Entry, vestibule", fr: "Entrée, vestibule" }, match: /entr[ée]e|entry|vestibule|hall d'entr|lobby|hall r[ée]sid/i, in: 36 },
+  { id: "garage", name: { en: "Garage (from the house)", fr: "Garage (depuis la maison)" }, match: /^garage/i, in: 32 },
+  { id: "bedroom", name: { en: "Bedroom", fr: "Chambre" }, match: /chambre|bedroom/i, in: 32 },
+  { id: "office", name: { en: "Office", fr: "Bureau" }, match: /bureau|office|study/i, in: 32 },
+  { id: "corridor", name: { en: "Common corridor, hall", fr: "Corridor commun, hall" }, match: /corridor|hall|palier|landing|lobby/i, in: 36 },
+  { id: "hallway", name: { en: "Hallway in a dwelling", fr: "Passage, couloir" }, match: /passage|couloir|hallway|d[ée]gagement/i, in: 32 },
+  { id: "other", name: { en: "Other rooms", fr: "Autres pièces" }, match: /./, in: 32 }
+];
+function doorKind(r) { return DOOR_WIDTHS.find((k) => (k.test ? k.test(r) : k.match.test(r.name || ""))) || DOOR_WIDTHS[DOOR_WIDTHS.length - 1]; }
+function doorKindWidth(id) { const k = DOOR_WIDTHS.find((m) => m.id === id), o = (doc.project.doorWidths || {})[id]; return o ?? k.in * INCH; }
+// A room's door width (m): its own, else its kind's as the project sets it.
+function roomDoorWidth(r) { return isFinite(r && r.doorWidth) && r.doorWidth > 0 ? r.doorWidth : doorKindWidth(doorKind(r).id); }
+// The door between two rooms is the door of the room it serves: the narrower of the two that are not a
+// circulation (a bedroom's from the passage, a walk-in's from the bedroom); between two circulations, the wider.
+function doorWidthBetween(a, b) {
+  const rs = [a, b].filter(Boolean), served = rs.filter((r) => roomCategory(r) !== "circulation");
+  if (!rs.length) return 36 * INCH;
+  return served.length ? Math.min(...served.map(roomDoorWidth)) : Math.max(...rs.map(roomDoorWidth));
+}
+const inches = (m) => Math.round(m / INCH);
 function renderAddMenu() {
   const m = $("addMenu"), list = tr(projectType().rooms).concat((CIRCULATION_OFFERS[doc.project.type] || CIRCULATION_OFFERS["single-family"]).map((n) => ({ name: tr(n), circulation: true })));
   m.innerHTML = list.map((x, i) => `<button data-sug="${i}" role="menuitem"><span class="dot" style="background:${esc(zones().find((z) => z.id === x.zone)?.color || "#adb5bd")}"></span>${esc(x.name)}<span class="hint">${x.vertical ? (x.vertical === "stair" ? "▤" : "▣") : x.circulation ? "plan" : fmt(x.area) + " m²"}</span></button>`).join("") +
@@ -4730,6 +4768,17 @@ const CONFIG_SECTIONS = [
       if (!Object.keys(o).length) delete all[k.id];
       if (!Object.keys(all).length) delete p.minimums;
       changed(false);
+    })) },
+  { title: "Largeur des portes",
+    html: () => `<p class="hint">Largeur typique de la porte par type de pièce, en pouces ; le plan dessine la porte d'une pièce à cette largeur (celle de la pièce desservie : une chambre depuis le passage, un walk-in depuis la chambre). Une pièce peut avoir la sienne (<i>Porte (po)</i> dans sa fenêtre).</p>
+    <table class="mins"><tr><th>Type</th><th>Pouces</th><th>mm</th></tr>
+    ${DOOR_WIDTHS.map((k) => { const m = doorKindWidth(k.id); return `<tr><td>${esc(tr(k.name))}</td><td><input data-doorw="${k.id}" type="number" step="1" min="18" max="96" value="${inches(m)}"></td><td class="n">${Math.round(m * 1000)}</td></tr>`; }).join("")}</table>`,
+    bind: (s, p) => s.querySelectorAll("[data-doorw]").forEach((i) => i.addEventListener("change", () => {
+      const k = DOOR_WIDTHS.find((m) => m.id === i.dataset.doorw), v = num(i.value, NaN), all = p.doorWidths = p.doorWidths || {};
+      if (!isFinite(v) || v <= 0 || Math.round(v) === k.in) delete all[k.id]; else all[k.id] = Math.round(v * INCH * 10000) / 10000;
+      if (!Object.keys(all).length) delete p.doorWidths;
+      i.closest("tr").querySelector(".n").textContent = Math.round(doorKindWidth(k.id) * 1000);
+      changed(false);
     })) }
 ];
 function configPanel(s) {
@@ -4823,7 +4872,8 @@ function roomPanel(s, r) {
     ${r.vertical || r.circulation ? "" : `<div class="row"><div><label>Min (m²)</label><input data-k="areaMin" type="number" step="0.5" value="${esc(r.areaMin ?? "")}"></div>
     <div><label>Max (m²)</label><input data-k="areaMax" type="number" step="0.5" value="${esc(r.areaMax ?? "")}"></div>
     <div><label>Largeur min. (m)</label><input data-k="minWidth" type="number" step="0.1" value="${esc(r.minWidth ?? "")}" placeholder="${nm ? esc(fmt(nm.minWidth)) : ""}"></div>
-    <div><label>Tolérance ± %</label><input data-k="tolerance" type="number" min="0" max="50" step="1" value="${esc(r.tolerance ?? "")}" placeholder="${esc(Math.round(roomTolerance({ ...r, tolerance: undefined }) * 100))}"></div></div>${normHint}`}
+    <div><label>Tolérance ± %</label><input data-k="tolerance" type="number" min="0" max="50" step="1" value="${esc(r.tolerance ?? "")}" placeholder="${esc(Math.round(roomTolerance({ ...r, tolerance: undefined }) * 100))}"></div>
+    <div><label title="Largeur typique de la porte de la pièce, en pouces">Porte (po)</label><input data-door-w type="number" min="18" max="96" step="1" value="${esc(isFinite(r.doorWidth) ? inches(r.doorWidth) : "")}" placeholder="${esc(inches(roomDoorWidth({ ...r, doorWidth: undefined })))}" title="${esc(tr(doorKind(r).name))} : ${inches(roomDoorWidth({ ...r, doorWidth: undefined }))} po par défaut (Projet)"></div></div>${normHint}`}
     ${r.vertical || r.unit || r.isModel ? "" : `<label>Type de pièce</label><select data-k="category"><option value="">Auto : ${esc(ROOM_CATEGORIES[roomCategory({ ...r, category: undefined })] || "—")}</option>${Object.entries(ROOM_CATEGORIES).map(([k, n]) => `<option value="${k}"${k === r.category ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`}
     <label>Zone</label><select data-k="zone"><option value="">—</option>${zones().map((z) => `<option value="${esc(z.id)}"${z.id === r.zone ? " selected" : ""}>${esc(z.name)}</option>`).join("")}</select>
     ${r.inModel ? `<p class="hint">Pièce de ${esc(roomById(r.inModel)?.name || "")} : sur aucun étage, elle détaille les logements de ce modèle.</p>` : ""}${r.vertical || r.inModel ? "" : `<label>Étage</label><select data-k="level"><option value="">—</option>${lv.map((l) => `<option value="${esc(l.id)}"${l.id === r.level ? " selected" : ""}>${esc(l.name)}</option>`).join("")}</select>`}
@@ -4846,6 +4896,10 @@ function roomPanel(s, r) {
     if (i.type === "number") { const v = num(i.value, NaN); if (isFinite(v)) r[k] = k === "count" ? Math.max(1, Math.round(v)) : v; else delete r[k]; }
     else if (i.value) r[k] = i.value; else delete r[k];
     if (r.count === 1) delete r.count;
+    changed(false);
+  }));
+  s.querySelectorAll("[data-door-w]").forEach((i) => i.addEventListener("change", () => {
+    const v = num(i.value, NaN); if (isFinite(v) && v > 0) r.doorWidth = Math.round(v * INCH * 10000) / 10000; else delete r.doorWidth;
     changed(false);
   }));
   s.querySelectorAll("[data-o]").forEach((i) => i.addEventListener("change", () => {
@@ -6189,7 +6243,8 @@ function planDoors(cells) {
   const add = (a, b, kind, seg, wide, same) => {
     const k = [a.key, b.key].sort().join("|"); if (pair.has(k)) return; pair.add(k);
     // An opening leaves no wall at all between its rooms: the whole wall they share is open.
-    const w = same || kind === "opening" ? seg.len - 0.05 : wide ? seg.len - 0.2 : Math.min(0.9, seg.len - 0.2);
+    // A door: the width of the room it serves (doorWidthBetween), never wider than the wall allows.
+    const w = same || kind === "opening" ? seg.len - 0.05 : wide ? seg.len - 0.2 : Math.min(doorWidthBetween(a.room, b.room), seg.len - 0.2);
     const into = PLAN_HALLS.test(b.name) && !PLAN_HALLS.test(a.name) ? a : b;
     const d = planDoor(kind, a, b, seg, into, w); if (same) d.same = true;
     doors.push(d);
@@ -6237,7 +6292,7 @@ function planDoors(cells) {
   const entry = rooms.find((x) => x.room && x.room.isEntrance && !x.room.vertical && !x.ext);
   if (entry) {
     const f = planStreetFacades(entry, cells).sort((p, q) => q.len - p.len)[0] || planFacades(entry, cells.filter((x) => !x.court)).sort((p, q) => (p.y0 + p.y1) - (q.y0 + q.y1))[0];
-    if (f) doors.push(planDoor("entrance", entry, null, f, entry, 1));
+    if (f) doors.push(planDoor("entrance", entry, null, f, entry, Math.min(roomDoorWidth(entry.room), f.len - 0.2)));
   }
   return doors;
 }
