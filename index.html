@@ -156,8 +156,6 @@ footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space
 </footer>
 
 <script>
-// In a host application (WebView2) the page is the editor itself: no home page.
-if (window.chrome && window.chrome.webview) location.replace("app.html");
 // French by default; English from ?lang=en, the browser, or the EN / FR button (kept in the browser).
 const APP_TITLE = { en: "Aggio Labs - Bubble Diagram", fr: "Aggio Labs - Organigramme à bulles" };
 const EN = {
