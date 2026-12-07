@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aggio-labs.github.io/schemas/aggioassistant/programme-1.json",
+  "title": "AggioAssistant - Programme (bubble diagram)",
+  "description": "Draft 0.2. One format for the bubble editor, the MCP tools, the schematic plan and the room data sheets. SI units (m2, m).",
+  "type": "object",
+  "required": ["format", "rooms", "links"],
+  "properties": {
+    "format": { "const": "aggioassistant.programme/1" },
+    "project": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": {
+          "type": "string",
+          "description": "Type of project: it chooses the default zones, the rooms offered and the templates. Known now: single-family, multiplex, apartment-tower; more to come (industrial, commercial, institutional).",
+          "examples": ["single-family", "multiplex", "apartment-tower"]
+        },
+        "buildingType": { "type": "string", "description": "Free description of the building, beside type." },
+        "northAngle": { "type": "number", "description": "Angle of north in degrees, 0 = top of the screen, clockwise." },
+        "streetSide": { "enum": ["north", "east", "south", "west"] },
+        "views": { "type": "array", "items": { "enum": ["north", "east", "south", "west"] } },
+        "minimums": {
+          "type": "object",
+          "description": "Minimum functional dimensions changed for this project, by kind of room (living, dining, kitchen, main-bedroom, bedroom, bathroom, powder-room, laundry, office, walk-in, garage, entry, hallway, common-corridor): the editor's defaults come from the NBC (Part 9), the Ontario Building Code 9.5, the SHQ Cadre normatif (2025) and common practice.",
+          "additionalProperties": { "type": "object", "properties": { "minWidth": { "type": "number", "description": "Narrowest side, m." }, "minArea": { "type": "number", "description": "Area, m2." } } }
+        },
+        "grossFactor": { "type": "number", "minimum": 1, "description": "Gross to net ratio (walls, circulation), set by the type of building: about 1.10 single-family (open plans), 1.15 multiplex, 1.20 apartment tower, more for commercial." },
+        "autoCirculation": { "type": "boolean", "description": "false turns off the circulation rule: on each floor where 3 rooms or more (2 dwellings or more) must each be reached on their own, a passage (house) or common corridor (other buildings) is added and linked. Default true." },
+        "circulationOff": { "type": "array", "items": { "type": "string" }, "description": "Levels whose circulation the user deleted: the rule leaves them alone." },
+        "notes": { "type": "string" }
+      }
+    },
+    "site": {
+      "type": "object",
+      "description": "The lot and its zoning rules, what the final plan must fit in. Lengths in m, ratios as numbers (0.4 = 40 %).",
+      "properties": {
+        "address": { "type": "string" },
+        "city": { "type": "string" },
+        "lot": { "type": "string", "description": "Cadastral lot number." },
+        "zoning": { "type": "string", "description": "Zone of the zoning by-law, e.g. H-123." },
+        "frontage": { "type": "number", "exclusiveMinimum": 0, "description": "Width of the lot along the street, m." },
+        "depth": { "type": "number", "exclusiveMinimum": 0, "description": "Depth of the lot, m." },
+        "area": { "type": "number", "exclusiveMinimum": 0, "description": "Area of the lot, m2; frontage x depth if absent." },
+        "setbacks": {
+          "type": "object",
+          "description": "Minimum setbacks, m: front (street), rear, left and right as seen from the street.",
+          "properties": {
+            "front": { "type": "number", "minimum": 0 },
+            "rear": { "type": "number", "minimum": 0 },
+            "left": { "type": "number", "minimum": 0 },
+            "right": { "type": "number", "minimum": 0 }
+          }
+        },
+        "maxHeight": { "type": "number", "description": "Maximum height of the building, m." },
+        "maxStoreys": { "type": "integer", "minimum": 1, "description": "Maximum storeys above ground." },
+        "maxCoverage": { "type": "number", "minimum": 0, "maximum": 1, "description": "Maximum lot coverage (building footprint / lot area)." },
+        "maxFloorAreaRatio": { "type": "number", "minimum": 0, "description": "Maximum floor area ratio (gross floor area / lot area)." },
+        "minGreen": { "type": "number", "minimum": 0, "maximum": 1, "description": "Minimum share of the lot left green." },
+        "parkingPerUnit": { "type": "number", "minimum": 0, "description": "Parking spaces required per dwelling." },
+        "corner": { "type": "boolean", "description": "Corner lot." },
+        "services": { "type": "string", "description": "Municipal services (water, sewer)." },
+        "boundary": {
+          "type": "array",
+          "description": "Outline of the lot, its corners in order, m, x toward the east and y toward the north. Read later from a survey plan.",
+          "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+        },
+        "documents": {
+          "type": "array",
+          "description": "Documents the site comes from, read later by the assistant to fill it in.",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "kind": { "enum": ["survey", "certificate-of-location", "zoning-extract", "other"] },
+              "name": { "type": "string" },
+              "path": { "type": "string", "description": "Path of the file, relative to the project folder." }
+            }
+          }
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "zones": {
+      "type": "array",
+      "description": "Colour zones. When absent, the zones of the type of project.",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "name": { "type": "string" },
+          "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "privacy": { "enum": ["public", "semi-private", "private"] }
+        }
+      }
+    },
+    "levels": {
+      "type": "array",
+      "description": "Floors, for the stacking diagram.",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "elevation": { "type": "number", "description": "Elevation of the floor, m." },
+          "count": { "type": "integer", "minimum": 1, "default": 1, "description": "Identical floors this level stands for (typical floors of a tower): its rooms count once per floor." }
+        }
+      }
+    },
+    "rooms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "if": { "not": { "required": ["circulation"], "properties": { "circulation": { "const": true } } } },
+        "then": { "required": ["area"] },
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "name": { "type": "string" },
+          "area": { "type": "number", "exclusiveMinimum": 0, "description": "Target net area, m2; absent for a circulation." },
+          "areaMin": { "type": "number" },
+          "areaMax": { "type": "number" },
+          "count": { "type": "integer", "minimum": 1, "default": 1 },
+          "zone": { "type": "string", "description": "id of a zone." },
+          "level": { "type": "string", "description": "id of a floor (ignored for a vertical circulation)." },
+          "vertical": { "enum": ["stair", "elevator"], "description": "Vertical circulation (stair, elevator): one bubble on each floor it serves, at the same place, linked to rooms of any of these floors. Its area counts on each floor." },
+          "levels": { "type": "array", "items": { "type": "string" }, "description": "ids of the floors a vertical circulation serves; all when absent. Ignored without vertical." },
+          "host": {
+            "type": "object",
+            "description": "Floor by floor, where a vertical circulation is set: in a room (its id) or between two rooms (two ids), on that floor. The plan opens it wide on that room or those rooms. A floor absent: a bubble of its own.",
+            "additionalProperties": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 }] }
+          },
+          "circulation": { "type": "boolean", "description": "Circulation (a passage, a common corridor): no area of its own, sized by the plan from the gross / net factor of its floor; rooms link to it as to a room." },
+          "unit": { "type": "boolean", "description": "A dwelling: counted in the number of dwellings (multiplex, tower)." },
+          "isEntrance": { "type": "boolean" },
+          "exterior": { "type": "boolean", "description": "Outside the gross area: terrace, balcony, yard, garage, parking." },
+          "orientation": { "type": "array", "items": { "enum": ["north", "east", "south", "west"] } },
+          "minWidth": { "type": "number", "description": "Minimum width, m." },
+          "requirements": {
+            "type": "array",
+            "description": "Options and requirements (room data sheet).",
+            "items": {
+              "type": "object",
+              "required": ["text"],
+              "properties": {
+                "category": { "enum": ["light", "ventilation", "plumbing", "electrical", "finish", "furniture", "acoustic", "access", "other"] },
+                "text": { "type": "string" },
+                "priority": { "enum": ["required", "wanted", "optional"], "default": "wanted" }
+              }
+            }
+          },
+          "notes": { "type": "string" },
+          "layout": {
+            "type": "object",
+            "description": "Place of the bubble in the editor, ignored by the rest.",
+            "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+          }
+        }
+      }
+    },
+    "plans": {
+      "type": "array",
+      "description": "Schematic plans saved from the editor, one per floor: computed from the diagram, without AI, to see the size of the building and how its rooms meet. Metres, x along the street, y from the street toward the back.",
+      "items": {
+        "type": "object",
+        "required": ["rooms"],
+        "properties": {
+          "level": { "type": ["string", "null"], "description": "id of the floor, null without floors." },
+          "variant": { "type": "integer", "minimum": 0 },
+          "form": { "type": "string", "enum": ["auto", "bar", "l", "t", "u", "court", "split", "fluid"], "description": "Parti of the plan: bar, L, T, U, court, exploded wings (split) or fluid; auto picks it from the creativity." },
+          "creativity": { "type": "number", "minimum": 0, "maximum": 100, "description": "0 = plain form; higher spreads the wings, opens the U and frees the fluid outline." },
+          "date": { "type": "string" },
+          "width": { "type": "number" },
+          "depth": { "type": "number" },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "outline"],
+              "properties": {
+                "room": { "type": ["string", "null"], "description": "id of the room; null for the circulation or an empty shaft." },
+                "name": { "type": "string" },
+                "zone": { "type": ["string", "null"] },
+                "area": { "type": "number", "description": "Area drawn, m2." },
+                "outline": { "type": "array", "description": "Closed polyline, its points in order.", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } }
+              }
+            }
+          },
+          "doors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": { "enum": ["door", "opening", "entrance"] },
+                "at": { "type": "array", "items": { "type": "number" } },
+                "width": { "type": "number" },
+                "lines": { "type": "array", "description": "Polylines of the symbol (leaf and swing, or jambs).", "items": { "type": "array", "items": { "type": "array", "items": { "type": "number" } } } }
+              }
+            }
+          },
+          "links": { "type": "object", "properties": { "required": { "type": "integer" }, "kept": { "type": "integer" } } }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["a", "b", "relation"],
+        "properties": {
+          "a": { "type": "string", "description": "id of a room." },
+          "b": { "type": "string", "description": "id of a room." },
+          "relation": {
+            "enum": ["required", "wanted", "indirect", "avoid"],
+            "description": "required = direct link required (double line), wanted = wanted (single line), indirect = indirect or visual (dashed), avoid = separation wanted (zigzag)."
+          },
+          "kind": { "enum": ["door", "opening", "visual", "acoustic", "any"], "default": "any" },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}
