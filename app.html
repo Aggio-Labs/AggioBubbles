@@ -7496,7 +7496,6 @@ function openMenu(m, button) {
 }
 $("bFile").onclick = () => openMenu($("fileMenu"), $("bFile"));
 $("bHome").onclick = () => { location.href = "index.html"; };
-if (window.chrome && window.chrome.webview) $("bHome").style.display = "none"; // a host has no home page
 $("bAdd").onclick = () => { renderAddMenu(); openMenu($("addMenu"), $("bAdd")); };
 $("lvBtn").onclick = () => openLevelMenu($("lvBtn"), false);
 $("planLvBtn").onclick = () => openLevelMenu($("planLvBtn"), true);
