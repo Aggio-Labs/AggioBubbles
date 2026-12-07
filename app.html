@@ -4267,6 +4267,16 @@ function renderDiagram() {
   $("status").textContent = linkMode
     ? (linkFrom ? `Lien ${RELATIONS[$("relation").value].name.toLowerCase()} depuis ${roomById(linkFrom)?.name} : toucher ou glisser vers l'autre pièce` : "Mode lien : cliquer une 1re pièce")
     : (showAll() ? "" : `${levelById(curLevel)?.name} · ${visibleRooms().length} pièces · `) + `${buildingRooms().length} pièces en tout · ${fmt(t.net)} m² nets · ${fmt(t.gross)} m² bruts`;
+  const cov = coverageLine(); if (cov && !linkMode) { const d = document.createElement("div"); d.textContent = cov.text; if (cov.over) d.style.color = "var(--danger)"; $("status").appendChild(d); }
+}
+// The buildable area inside the setbacks, the building's footprint (its largest floor above ground,
+// gross, repeated floors once) and the share of the buildable area it takes, for the diagram's corner.
+function coverageLine() {
+  const c = siteCalc(); if (!c.envelope) return null;
+  const f = doc.project.grossFactor || 1, L = doc.levels.length ? doc.levels.filter((l) => (l.elevation || 0) >= 0) : [{ id: null }];
+  const foot = Math.max(0, ...L.map((l) => doc.rooms.filter((r) => !r.exterior && (l.id === null || onLevel(r, l.id))).reduce((a, r) => a + r.area * (r.count || 1), 0) * f));
+  const pct = Math.round((foot / c.envelope) * 100);
+  return { over: foot > c.envelope, text: `Aire constructible (dans les marges) ${fmt(c.envelope)} m² · Bâtiment ${fmt(foot)} m² (${pct} %) · Libre ${fmt(Math.max(0, c.envelope - foot))} m²` };
 }
 
 // ---------- adjacency matrix ----------

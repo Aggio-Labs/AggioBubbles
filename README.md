@@ -20,7 +20,7 @@ History: started in `Aggio-Labs/AggioAssistant-Core` (`web/programme`, pull requ
 
 ## The editor
 
-- **Diagram**: bubble size follows the area, colour the zone, the line the relation (double = required, single = wanted, dashed = indirect or visual, zigzag = avoid). The street and the north are drawn; *Disposer* places the bubbles from their links and their privacy (public toward the street).
+- **Diagram**: bubble size follows the area, colour the zone, the line the relation (double = required, single = wanted, dashed = indirect or visual, zigzag = avoid). The top-right corner gives the rooms, net and gross areas and, when the site has its dimensions, the buildable area inside the setbacks, the building's footprint (its largest floor above ground, gross) with the share of the buildable area it takes, and what is left free (red when the building is larger). The street and the north are drawn; *Disposer* places the bubbles from their links and their privacy (public toward the street).
 - **Matrice**: the triangular adjacency matrix; a click on a cell cycles its relation.
 - **Superficies**: net area per zone, gross factor, gross area, exterior spaces apart.
 - **Fiches-locaux**: one sheet per room (requirements, relations), printable.
