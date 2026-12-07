@@ -68,4 +68,4 @@ The bubble diagram tool of Aggio Labs (*Organigramme à bulles*): one file, `ind
 
 ## Direction
 
-- Later: the tool moves to its own repository, independent of AggioAssistant, which only gets a button opening the web page. The report (*Rapport* tab, PDF and Markdown for an AI) is what an AI uses to draw the technical plan and the 3D model.
+- The tool lives in its own repository (`Aggio-Labs/AggioBubbles`, since 2026-12-07), independent of AggioAssistant, which only gets a button opening the web page. The report (*Rapport* tab, PDF and Markdown for an AI) is what an AI uses to draw the technical plan and the 3D model.
