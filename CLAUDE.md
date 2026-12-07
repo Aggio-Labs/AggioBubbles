@@ -54,6 +54,7 @@ The bubble diagram tool of Aggio Labs (*Organigramme à bulles*): the editor `ap
 - A private or technical room touching a circulation always has a door to it, whatever its link says (only a link to avoid keeps it closed).
 - The entrance always opens on the street, as the garage: its door on the street facade, nothing built in front of it (an exploded plan turns its wing toward the street; a core of common stairs against the street leaves the hall in front of it).
 - The type sets the connection when the diagram gives none (no link, or a link of no kind): common and circulation areas touching each other never have a wall between them (an opening), unless the link asks for a door; a private or technical room touching a circulation always has a door to it, even without a link.
+- A door takes the typical width of the room it serves (*Largeur des portes*, in inches, editable per kind in the plan *Configuration* and per room): entry 36", bedroom 32", closet 28", bathroom 30"... The door between two rooms is the narrower of the two that are not a circulation.
 
 ## Garage and parking
 
