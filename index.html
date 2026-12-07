@@ -262,6 +262,7 @@ dialog textarea { height: 50vh; font-family: Consolas, monospace; font-size: 12p
   <button id="bImport" role="menuitem">Ouvrir…</button>
   <button id="bExport" role="menuitem">Enregistrer</button>
   <button id="bJson" role="menuitem">JSON</button>
+  <button id="bHome" role="menuitem">Accueil</button>
 </div>
 <div id="win" role="dialog"><div id="winHead"><span class="dot" id="winDot"></span><span id="winTitle"></span><button id="winDel" title="Supprimer">Supprimer</button><button id="winX" title="Fermer">✕</button></div><div id="winBody" class="panel"></div></div>
 <div id="toast"><span id="toastText"></span><button id="toastUndo">Annuler</button></div>
@@ -7494,6 +7495,8 @@ function openMenu(m, button) {
   m.style.left = Math.max(8, Math.min(b.left, window.innerWidth - m.offsetWidth - 8)) + "px";
 }
 $("bFile").onclick = () => openMenu($("fileMenu"), $("bFile"));
+$("bHome").onclick = () => { location.href = "home.html"; };
+if (window.chrome && window.chrome.webview) $("bHome").style.display = "none"; // a host has no home page
 $("bAdd").onclick = () => { renderAddMenu(); openMenu($("addMenu"), $("bAdd")); };
 $("lvBtn").onclick = () => openLevelMenu($("lvBtn"), false);
 $("planLvBtn").onclick = () => openLevelMenu($("planLvBtn"), true);
@@ -7570,7 +7573,11 @@ document.title = $("appTitle").textContent = tr(APP_TITLE);
   } catch (e) { saved = null; }
   curProject = saved ? id : null;
   try { load(saved || clone(EXAMPLE)); } catch (e) { curProject = null; load(clone(EXAMPLE)); }
-  if (!(window.chrome && window.chrome.webview)) openStart("list");
+  // The home page (home.html) links here with #new (a new project) or #example (the sample house).
+  const hash = location.hash.slice(1);
+  if (hash) history.replaceState(null, "", location.pathname + location.search);
+  if (hash === "example") $("bExample").onclick();
+  else if (!(window.chrome && window.chrome.webview)) openStart(hash === "new" ? "new" : "list");
 })();
 </script>
 </body>

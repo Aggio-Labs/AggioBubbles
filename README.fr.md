@@ -10,6 +10,7 @@ Il est indépendant d'AggioAssistant : AggioAssistant n'a qu'un bouton qui ouvre
 
 | Fichier | Contenu |
 |---|---|
+| `home.html` | La page d'accueil : présente l'outil (français ou anglais) et y mène : un nouveau projet (`index.html#new`), l'exemple (`index.html#example`) ou les projets gardés dans le navigateur ; *Fichier > Accueil* y revient |
 | `index.html` | L'éditeur : projets, diagramme, plan, matrice d'adjacence, superficies, fiches-locaux, rapport, import et export JSON |
 | `programme.schema.json` | Le format `aggioassistant.programme/1` (JSON Schema), unités SI |
 | `exemple-maison.json` | Une maison exemple, aussi intégrée à l'éditeur |

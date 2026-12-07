@@ -10,6 +10,7 @@ It stands on its own, independent of AggioAssistant: AggioAssistant only gets a 
 
 | File | What it holds |
 |---|---|
+| `home.html` | The home page: introduces the tool (French or English) and leads into it: a new project (`index.html#new`), the example (`index.html#example`) or the projects kept in the browser; *Fichier > Accueil* comes back to it |
 | `index.html` | The editor: projects, diagram, plan, adjacency matrix, areas, room data sheets, report, JSON import and export |
 | `programme.schema.json` | The format `aggioassistant.programme/1` (JSON Schema), SI units |
 | `exemple-maison.json` | A sample house, also held inline by the editor |
