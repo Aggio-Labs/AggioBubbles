@@ -4,7 +4,7 @@
 
 **Aggio Labs - Bubble Diagram** (*Organigramme à bulles*): the architectural programme of a building drawn as a bubble diagram. Each room is a bubble (area, zone, requirements), each pair of rooms a link (required, wanted, indirect, avoid). From it the tool computes a schematic plan of each floor on its lot, without AI, and a report (PDF or Markdown) to give to an AI that draws the technical plan and the 3D model.
 
-It stands on its own, independent of AggioAssistant: AggioAssistant only gets a button that opens the editor (`app.html`); in a WebView2 host the home page goes straight to the editor.
+It stands on its own, independent of AggioAssistant: AggioAssistant only gets a button that opens the home page (`index.html`), which leads into the editor (`app.html`).
 
 **Status: prototype.** Open `index.html` (the home page) or `app.html` (the editor) in a browser: no build, no dependency, no server.
 

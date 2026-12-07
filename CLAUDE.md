@@ -69,5 +69,5 @@ The bubble diagram tool of Aggio Labs (*Organigramme à bulles*): the editor `ap
 
 ## Direction
 
-- The tool lives in its own repository (`Aggio-Labs/AggioBubbles`, since 2026-12-07), independent of AggioAssistant, which only gets a button opening the editor (`app.html`).
+- The tool lives in its own repository (`Aggio-Labs/AggioBubbles`, since 2026-12-07), independent of AggioAssistant, which only gets a button opening the home page (`index.html`).
 - The home page (`index.html`) is the entry of the site: it introduces the tool and leads into the editor (`app.html#new`, `app.html#example`, `app.html`). The report (*Rapport* tab, PDF and Markdown for an AI) is what an AI uses to draw the technical plan and the 3D model.
