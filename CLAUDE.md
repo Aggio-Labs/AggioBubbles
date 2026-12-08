@@ -23,6 +23,8 @@ The bubble diagram tool of Aggio Labs (*Organigramme à bulles*): the editor `ap
 
 ## Hard constraints
 
+- **Rooms are never strips**: each room aims for target proportions (long side / short side at most, per kind: bedroom 1:1.5, living 1:1.6, kitchen 1:2...; `roomRatio`, editable per project and per room). The cuts and the score penalise a room past its target; one far past it is listed.
+- **The category of the project** (Économique, Qualité/prix, Luxe) sets the usual area of each kind of room and checks the diagram's areas against it (±30 %); changing it scales the diagram's areas, never the plan behind the diagram's back. Luxe raises the minimums, nothing lowers them under the code.
 - **Minimum dimensions are hard constraints**, never only a warning: a room is grown and the plan made again. The rooms grown are named on the info line.
 - **The plan never crosses the lot line, nor the setbacks** when they are applied (a parking below ground may use the whole lot). A form that does not fit falls back to the nearest form that does; when none fits, the adjustable rooms shrink in proportion (never the stairs, elevators, circulation, outdoor spaces, mechanical, electrical, garbage chute or waste room), a tenth at most per step, and a note names each room reduced.
 - **Every dwelling has a door** on the corridor, a landing or the hall. A dwelling without access is never an acceptable plan: it is avoided first and listed.
