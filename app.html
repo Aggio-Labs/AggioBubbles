@@ -4405,7 +4405,7 @@ function reportCellRows(P) {
   }
   return [...groups.values()].map((g) => ({ name: g.name + (g.count > 1 && g.n !== undefined ? " n° " + (+g.n + 1) : ""), area: g.area, w: g.box ? g.box.x1 - g.box.x0 : 0, d: g.box ? g.box.y1 - g.box.y0 : 0, outdoor: g.outdoor }));
 }
-function reportIssues(B) { return B ? [...(B.shrinkNote ? [B.shrinkNote] : []), ...(B.formNote ? [B.formNote] : []), ...(B.blocked ? [B.blocked] : []), ...(B.plans || []).flatMap((P) => P.issues || [])] : []; }
+function reportIssues(B) { return B ? [...(B.overLot ? [B.overLot] : []), ...(B.shrinkNote ? [B.shrinkNote] : []), ...(B.formNote ? [B.formNote] : []), ...(B.blocked ? [B.blocked] : []), ...(B.plans || []).flatMap((P) => P.issues || [])] : []; }
 function renderReport() {
   const { t, c, site, sb, B, plans } = reportData(), p = doc.project, date = new Date().toLocaleDateString("fr-CA", { dateStyle: "long" });
   const typeName = tr((PROJECT_TYPES[p.type] || PROJECT_TYPES[DEFAULT_TYPE]).name);
@@ -6436,7 +6436,9 @@ function planAllFit() {
     if (!changed) break;
     B = planAllFitForm();
   }
-  if (!B || B.blocked) { planShrink = new Map(); return first; }
+  // Still too large: the plan is drawn all the same, in the form asked and its rooms at their size,
+  // where it overflows least, and what does not fit is listed (Autre variante always gives a plan).
+  if (!B || B.blocked) { planShrink = new Map(); first.overLot = first.blocked; delete first.blocked; return first; }
   const list = doc.rooms.filter((r) => planShrink.has(r.id) && planArea(r) < r.area - 0.05);
   if (list.length) B.shrinkNote = `Paramètres révisés pour respecter le terrain et ses marges (pièces réduites en proportion) : ${list.map((r) => `${r.name} ${fmt(r.area)} → ${fmt(planArea(r))} m²`).join(", ")}`;
   planShrink = new Map();
@@ -6594,7 +6596,20 @@ function planPlace(B) {
   const up = B.plans.filter((P) => (P.lv.elevation || 0) >= 0), list = up.length ? up : B.plans;
   const bx = (P) => P.placeBox || P.box;
   const U = { x0: Math.min(...list.map((P) => bx(P).x0)), x1: Math.max(...list.map((P) => bx(P).x1)), y0: Math.min(...list.map((P) => bx(P).y0)), y1: Math.max(...list.map((P) => bx(P).y1)) };
-  const ex0 = U.x0 - Math.max(0, (env.w - (U.x1 - U.x0)) / 2), ey0 = U.y0;
+  // Centred and at the front setback when that holds every floor; else moved as one piece (the floors
+  // stack) the least that brings each floor within its limit: the envelope above ground, the lot below.
+  // A building whose floors each fit is always placed inside; one that cannot fit is placed where it
+  // overflows least, evenly on both sides.
+  const fx = b.left || 0, fy = b.front || 0;
+  const span = (lo, hi, v) => (lo <= hi ? Math.min(hi, Math.max(lo, v)) : (lo + hi) / 2);
+  let xlo = -Infinity, xhi = Infinity, ylo = -Infinity, yhi = Infinity;
+  for (const P of B.plans) {
+    const q = bx(P), under = (P.lv.elevation || 0) < 0;
+    const w = under ? site.frontage : env.w, d = under ? site.depth : env.d, ox = under ? fx : 0, oy = under ? fy : 0;
+    xlo = Math.max(xlo, q.x1 - w + ox); xhi = Math.min(xhi, q.x0 + ox);
+    ylo = Math.max(ylo, q.y1 - d + oy); yhi = Math.min(yhi, q.y0 + oy);
+  }
+  const ex0 = span(xlo, xhi, U.x0 - Math.max(0, (env.w - (U.x1 - U.x0)) / 2)), ey0 = span(ylo, yhi, U.y0);
   return { U, b, env: { x0: ex0, y0: ey0, w: env.w, d: env.d }, lot: { x0: ex0 - (b.left || 0), y0: ey0 - (b.front || 0), w: site.frontage, d: site.depth } };
 }
 function planFit(B) {
@@ -6610,7 +6625,7 @@ function planFit(B) {
     bad.push(`${P.lv.name} : ${fmt(P.W)} × ${fmt(P.D)} m, ${under ? "terrain" : "aire constructible"} ${fmt(r.w)} × ${fmt(r.d)} m` +
       (net > room * 0.97 ? ` ; ses pièces font à elles seules ${fmt(net)} m² pour ${fmt(room)} m² disponibles : répartir ce programme sur un niveau de plus${under ? " (un 2e sous-sol)" : ""} ou le réduire` : ""));
   }
-  return bad.length ? { ok: false, text: `Aucune forme ne tient dans le terrain et ses marges (${bad.join(" ; ")}). Réduire le programme de l'étage, ajouter un étage ou revoir les marges.` } : { ok: true };
+  return bad.length ? { ok: false, text: `Aucune forme ne tient dans le terrain et ses marges (${bad.join(" ; ")}) : plan proposé hors des marges. Réduire le programme de l'étage, ajouter un étage ou revoir les marges.` } : { ok: true };
 }
 function planAllForm() {
   planBoost = new Map();
@@ -7198,7 +7213,7 @@ function renderPlan() {
     saved ? `plan enregistré le ${saved.date} (variante ${saved.variant + 1})` : null,
     B.grown && B.grown.length ? `agrandies aux minimums : ${B.grown.join(", ")}` : null].filter(Boolean).join(" · ");
   // The form asked for that does not fit the site leads the list: the plan shown is another form.
-  const issues = [...(B.shrinkNote ? [B.shrinkNote] : []), ...(B.formNote ? [B.formNote] : []), ...B.plans.flatMap((P) => P.issues)];
+  const issues = [...(B.overLot ? [B.overLot] : []), ...(B.shrinkNote ? [B.shrinkNote] : []), ...(B.formNote ? [B.formNote] : []), ...B.plans.flatMap((P) => P.issues)];
   $("planIssues").textContent = issues.length ? "À revoir : " + issues.join(" · ") : B.plans.some((P) => P.cells.some((c) => c.room && c.room.vertical)) ? "Escaliers et ascenseurs alignés et accessibles à chaque étage." : "";
   $("planIssues").classList.toggle("bad", issues.length > 0);
 }

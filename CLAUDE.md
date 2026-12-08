@@ -25,6 +25,8 @@ The bubble diagram tool of Aggio Labs (*Organigramme à bulles*): the editor `ap
 
 - **Minimum dimensions are hard constraints**, never only a warning: a room is grown and the plan made again. The rooms grown are named on the info line.
 - **The plan never crosses the lot line, nor the setbacks** when they are applied (a parking below ground may use the whole lot). A form that does not fit falls back to the nearest form that does; when none fits, the adjustable rooms shrink in proportion (never the stairs, elevators, circulation, outdoor spaces, mechanical, electrical, garbage chute or waste room), a tenth at most per step, and a note names each room reduced.
+- **A building whose floors fit is placed within the margins**: centred at the front setback when that holds, else moved as one piece the least that brings every floor inside (envelope above ground, lot below).
+- ***Autre variante* always gives a plan.** When nothing fits even reduced, the plan is drawn all the same in the form asked and the overflow is listed first under *À revoir*; never a blank plan.
 - **Every dwelling has a door** on the corridor, a landing or the hall. A dwelling without access is never an acceptable plan: it is avoided first and listed.
 - **A dwelling door never opens directly on a common stair**: always a landing or a corridor between them (a floor with one dwelling and a stair gets a *Palier*).
 - Bedrooms, living rooms and dwellings always touch an exterior wall (1.8 m at least).
