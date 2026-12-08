@@ -18,4 +18,9 @@ Il est indépendant d'AggioAssistant : AggioAssistant n'a qu'un bouton qui ouvre
 
 Le détail de chaque fonction est dans le [README anglais](README.md).
 
+En bref, deux réglages qui guident le plan :
+
+- **Proportions visées** : chaque type de pièce a un rapport côté long / côté court à ne pas dépasser (chambre 1:1,5, séjour 1:1,6, cuisine et salle de bain 1:2, rangement 1:3, logement 1:2,5), modifiable dans *Plan > Configuration* (colonne *1:x max*) ou dans la fenêtre d'une pièce. Le plan évite les pièces en bande et liste celles qui dépassent nettement leur cible.
+- **Catégorie du projet** (*Projet > Catégorie* : *Économique*, *Qualité/prix*, *Luxe*) : elle fixe la superficie habituelle de chaque type de pièce, signale celles du diagramme à plus de 30 % de cette valeur, ajuste les superficies en proportion quand elle change (annulable) et, en *Luxe*, relève les minimums du code de 15 %.
+
 Historique : commencé dans `Aggio-Labs/AggioAssistant-Core` (`web/programme`, pull request #7), déplacé ici avec son historique le 2026-12-07.
