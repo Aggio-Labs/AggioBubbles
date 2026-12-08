@@ -1,6 +1,6 @@
 # AggioBubbles (Bubble Diagram)
 
-The bubble diagram tool of Aggio Labs (*Organigramme à bulles*): one file, `index.html`, no dependencies. Read `README.md` first: it describes every feature. This file holds the **rules Samuel set** for the tool, so they are never asked again nor broken by a later change. When he sets a new rule, add it here, in its section, in the same change.
+The bubble diagram tool of Aggio Labs (*Organigramme à bulles*): the editor `app.html`, one file, no dependencies, and its home page `index.html`. Read `README.md` first: it describes every feature. This file holds the **rules Samuel set** for the tool, so they are never asked again nor broken by a later change. When he sets a new rule, add it here, in its section, in the same change.
 
 ## How to work
 
@@ -8,6 +8,7 @@ The bubble diagram tool of Aggio Labs (*Organigramme à bulles*): one file, `ind
 - After a change to the plan, run every template in every form (bar, L, T, U, court, split, fluid) at creativity 0 and 60, and compare the problems listed with the run before: no new error, no new flaw.
 - English first in code, identifiers and docs; the interface in French and English (`APP_TITLE`: *Aggio Labs - Organigramme à bulles* / *Bubble Diagram*).
 - The UI stays as simple, dynamic and intuitive as possible: the drawing as large as possible, floating draggable windows (no docked panels), gestures (long press draws a link of the last type, tap a link to change its type, double-click or right-click opens a bubble's window).
+- The settings of the plan live in its *Configuration* window (button of the Plan tab, floating like the others), one section each (`CONFIG_SECTIONS`), not in the Projet tab.
 
 ## The plan comes from the diagram
 
@@ -24,6 +25,8 @@ The bubble diagram tool of Aggio Labs (*Organigramme à bulles*): one file, `ind
 
 - **Minimum dimensions are hard constraints**, never only a warning: a room is grown and the plan made again. The rooms grown are named on the info line.
 - **The plan never crosses the lot line, nor the setbacks** when they are applied (a parking below ground may use the whole lot). A form that does not fit falls back to the nearest form that does; when none fits, the adjustable rooms shrink in proportion (never the stairs, elevators, circulation, outdoor spaces, mechanical, electrical, garbage chute or waste room), a tenth at most per step, and a note names each room reduced.
+- **A building whose floors fit is placed within the margins**: centred at the front setback when that holds, else moved as one piece the least that brings every floor inside (envelope above ground, lot below).
+- ***Autre variante* always gives a plan.** When nothing fits even reduced, the plan is drawn all the same in the form asked and the overflow is listed first under *À revoir*; never a blank plan.
 - **Every dwelling has a door** on the corridor, a landing or the hall. A dwelling without access is never an acceptable plan: it is avoided first and listed.
 - **A dwelling door never opens directly on a common stair**: always a landing or a corridor between them (a floor with one dwelling and a stair gets a *Palier*).
 - Bedrooms, living rooms and dwellings always touch an exterior wall (1.8 m at least).
@@ -53,6 +56,7 @@ The bubble diagram tool of Aggio Labs (*Organigramme à bulles*): one file, `ind
 - A private or technical room touching a circulation always has a door to it, whatever its link says (only a link to avoid keeps it closed).
 - The entrance always opens on the street, as the garage: its door on the street facade, nothing built in front of it (an exploded plan turns its wing toward the street; a core of common stairs against the street leaves the hall in front of it).
 - The type sets the connection when the diagram gives none (no link, or a link of no kind): common and circulation areas touching each other never have a wall between them (an opening), unless the link asks for a door; a private or technical room touching a circulation always has a door to it, even without a link.
+- A door takes the typical width of the room it serves (*Largeur des portes*, in inches, editable per kind in the plan *Configuration* and per room): entry 36", bedroom 32", closet 28", bathroom 30"... The door between two rooms is the narrower of the two that are not a circulation.
 
 ## Garage and parking
 
@@ -68,4 +72,5 @@ The bubble diagram tool of Aggio Labs (*Organigramme à bulles*): one file, `ind
 
 ## Direction
 
-- The tool lives in its own repository (`Aggio-Labs/AggioBubbles`, since 2026-12-07), independent of AggioAssistant, which only gets a button opening the web page. The report (*Rapport* tab, PDF and Markdown for an AI) is what an AI uses to draw the technical plan and the 3D model.
+- The tool lives in its own repository (`Aggio-Labs/AggioBubbles`, since 2026-12-07), independent of AggioAssistant, which only gets a button opening the home page (`index.html`).
+- The home page (`index.html`) is the entry of the site: it introduces the tool and leads into the editor (`app.html#new`, `app.html#example`, `app.html`). The report (*Rapport* tab, PDF and Markdown for an AI) is what an AI uses to draw the technical plan and the 3D model.
