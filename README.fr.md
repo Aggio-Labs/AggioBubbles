@@ -1,8 +1,10 @@
-# AggioBubbles
+# Bandolo
 
 *[English](README.md)*
 
-**Aggio Labs - Organigramme à bulles** : le programme architectural d'un bâtiment dessiné en organigramme à bulles. Chaque pièce est une bulle (superficie, zone, exigences), chaque paire de pièces un lien (obligatoire, souhaité, indirect, à éviter). L'outil en tire un plan schématique de chaque étage sur son terrain, sans IA, et un rapport (PDF ou Markdown) à donner à une IA qui dessine le plan technique et le modèle 3D.
+**Bandolo - Organigramme à bulles** : le programme architectural d'un bâtiment dessiné en organigramme à bulles. Chaque pièce est une bulle (superficie, zone, exigences), chaque paire de pièces un lien (obligatoire, souhaité, indirect, à éviter). L'outil en tire un plan schématique de chaque étage sur son terrain, sans IA, et un rapport (PDF ou Markdown) à donner à une IA qui dessine le plan technique et le modèle 3D.
+
+Le nom : le *bandolo*, en italien, est le bout du fil par où l'on commence à dérouler l'écheveau. Avec Ordito (la chaîne, la structure) et Trama (la trame), Bandolo est la porte d'entrée : l'idée qui fait naître le tissu. Le dépôt garde son nom, `Aggio-Labs/AggioBubbles`.
 
 Il est indépendant d'AggioAssistant : AggioAssistant n'a qu'un bouton qui ouvre l'accueil (`index.html`), qui mène à l'éditeur (`app.html`).
 
