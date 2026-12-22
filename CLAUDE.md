@@ -1,6 +1,6 @@
 # Bandolo (Bubble Diagram)
 
-Bandolo, the bubble diagram tool of Aggio Labs (*Organigramme à bulles*), in the repository `AggioBubbles`: the editor `app.html`, one file, no dependencies, and its home page `index.html`. Read `README.md` first: it describes every feature. This file holds the **rules Samuel set** for the tool, so they are never asked again nor broken by a later change. When he sets a new rule, add it here, in its section, in the same change.
+Bandolo, the bubble diagram tool of Aggio Labs (*Organigramme à bulles*), in the repository `Bandolo`: the editor `app.html`, one file, no dependencies, and its home page `index.html`. Read `README.md` first: it describes every feature. This file holds the **rules Samuel set** for the tool, so they are never asked again nor broken by a later change. When he sets a new rule, add it here, in its section, in the same change.
 
 ## How to work
 
@@ -74,6 +74,7 @@ Bandolo, the bubble diagram tool of Aggio Labs (*Organigramme à bulles*), in th
 
 ## Direction
 
-- The product is named **Bandolo** (since 2026-12-19; Italian, the end of the thread a skein unwinds from), beside Ordito (the structure) and Trama (the weft). The repository, the GitHub Pages URLs and internal keys (`localStorage`) keep *AggioBubbles*.
-- The tool lives in its own repository (`Aggio-Labs/AggioBubbles`, since 2026-12-07), independent of AggioAssistant, which only gets a button opening the home page (`index.html`).
+- The product is named **Bandolo** (since 2026-12-19; Italian, the end of the thread a skein unwinds from), beside Ordito (the structure) and Trama (the weft). The internal keys (`localStorage`) keep their former names, so the projects saved are still read.
+- The tool lives in its own repository (`Aggio-Labs/Bandolo`, `AggioBubbles` until 2026-12-22), independent of AggioAssistant, which only gets a button opening the home page (`index.html`).
+- The site is published by GitHub Pages from `main` at <https://bandolo.aggiolabs.app> (file `CNAME`): each web application of Aggio Labs has its subdomain of aggiolabs.app. The address stays the same, since the projects are kept in the browser per address.
 - The home page (`index.html`) is the entry of the site: it introduces the tool and leads into the editor (`app.html#new`, `app.html#example`, `app.html`). The report (*Rapport* tab, PDF and Markdown for an AI) is what an AI uses to draw the technical plan and the 3D model.

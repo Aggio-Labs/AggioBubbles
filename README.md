@@ -4,11 +4,11 @@
 
 **Bandolo - Bubble Diagram** (*Organigramme à bulles*): the architectural programme of a building drawn as a bubble diagram. Each room is a bubble (area, zone, requirements), each pair of rooms a link (required, wanted, indirect, avoid). From it the tool computes a schematic plan of each floor on its lot, without AI, and a report (PDF or Markdown) to give to an AI that draws the technical plan and the 3D model.
 
-The name: *bandolo* is Italian for the end of the thread where a skein starts to unwind. With Ordito (the warp, the structure) and Trama (the weft), Bandolo is the way in: the idea the fabric grows from. The repository keeps its name, `Aggio-Labs/AggioBubbles`.
+The name: *bandolo* is Italian for the end of the thread where a skein starts to unwind. With Ordito (the warp, the structure) and Trama (the weft), Bandolo is the way in: the idea the fabric grows from. It was named AggioBubbles until 2026-12-19.
 
 It stands on its own, independent of AggioAssistant: AggioAssistant only gets a button that opens the home page (`index.html`), which leads into the editor (`app.html`).
 
-**Status: prototype.** Open `index.html` (the home page) or `app.html` (the editor) in a browser: no build, no dependency, no server.
+**Status: prototype.** It opens at <https://bandolo.aggiolabs.app>, published by GitHub Pages from `main`. On a computer, open `index.html` (the home page) or `app.html` (the editor) in a browser: no build, no dependency, no server.
 
 | File | What it holds |
 |---|---|
@@ -16,6 +16,7 @@ It stands on its own, independent of AggioAssistant: AggioAssistant only gets a 
 | `app.html` | The editor: projects, diagram, plan, adjacency matrix, areas, room data sheets, report, JSON import and export |
 | `programme.schema.json` | The format `aggioassistant.programme/1` (JSON Schema), SI units |
 | `exemple-maison.json` | A sample house, also held inline by the editor |
+| `CNAME` | The domain of the site, read by GitHub Pages; its DNS record is a CNAME to `aggio-labs.github.io` |
 | `CLAUDE.md` | The rules the plan follows, set by the designer, kept up to date with each new rule |
 
 History: started in `Aggio-Labs/AggioAssistant-Core` (`web/programme`, pull request #7), moved here with its history on 2026-12-07.
