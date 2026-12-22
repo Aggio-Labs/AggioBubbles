@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aggio-labs.github.io/schemas/aggioassistant/programme-1.json",
-  "title": "AggioAssistant - Programme (bubble diagram)",
+  "title": "Bandolo - Programme (bubble diagram)",
   "description": "Draft 0.2. One format for the bubble editor, the MCP tools, the schematic plan and the room data sheets. SI units (m2, m).",
   "type": "object",
   "required": ["format", "rooms", "links"],

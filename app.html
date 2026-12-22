@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aggio Labs - Organigramme à bulles</title>
+<title>Bandolo - Organigramme à bulles</title>
 <style>
 :root {
   --bg: #f6f7f9; --panel: #ffffff; --ink: #1d232b; --muted: #6b7480; --line: #d9dde3;
@@ -184,7 +184,7 @@ dialog textarea { height: 50vh; font-family: Consolas, monospace; font-size: 12p
 <body class="on-diagram">
 <div id="app">
   <header>
-    <h1 id="appTitle">Aggio Labs - Organigramme à bulles</h1>
+    <h1 id="appTitle">Bandolo - Organigramme à bulles</h1>
     <div class="tabs">
       <button data-view="projectView">Projet</button>
       <button data-view="diagram" class="on">Diagramme</button>
@@ -279,7 +279,7 @@ dialog textarea { height: 50vh; font-family: Consolas, monospace; font-size: 12p
 </dialog>
 <script>
 "use strict";
-// Prototype of the programme editor (bubble diagram) of AggioAssistant.
+// Bandolo: prototype of the programme editor (bubble diagram) of Aggio Labs.
 // One file, no dependency: it opens in a browser and, later, in the palette (WebView2).
 // Format: programme.schema.json ("aggioassistant.programme/1").
 
@@ -291,7 +291,7 @@ const STORE = "aggioassistant.programme";
 // the interface is still in French only, so the templates speak French until it gets its English version.
 const LANG = "fr";
 // The name of the window, in the language of the interface.
-const APP_TITLE = { en: "Aggio Labs - Bubble Diagram", fr: "Aggio Labs - Organigramme à bulles" };
+const APP_TITLE = { en: "Bandolo - Bubble Diagram", fr: "Bandolo - Organigramme à bulles" };
 // A value given in both languages ({ en, fr }) becomes the text of LANG, at any depth.
 function tr(v) {
   if (Array.isArray(v)) return v.map(tr);

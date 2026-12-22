@@ -1,12 +1,14 @@
-# AggioBubbles
+# Bandolo
 
 *[English](README.md)*
 
-**Aggio Labs - Organigramme à bulles** : le programme architectural d'un bâtiment dessiné en organigramme à bulles. Chaque pièce est une bulle (superficie, zone, exigences), chaque paire de pièces un lien (obligatoire, souhaité, indirect, à éviter). L'outil en tire un plan schématique de chaque étage sur son terrain, sans IA, et un rapport (PDF ou Markdown) à donner à une IA qui dessine le plan technique et le modèle 3D.
+**Bandolo - Organigramme à bulles** : le programme architectural d'un bâtiment dessiné en organigramme à bulles. Chaque pièce est une bulle (superficie, zone, exigences), chaque paire de pièces un lien (obligatoire, souhaité, indirect, à éviter). L'outil en tire un plan schématique de chaque étage sur son terrain, sans IA, et un rapport (PDF ou Markdown) à donner à une IA qui dessine le plan technique et le modèle 3D.
+
+Le nom : le *bandolo*, en italien, est le bout du fil par où l'on commence à dérouler l'écheveau. Avec Ordito (la chaîne, la structure) et Trama (la trame), Bandolo est la porte d'entrée : l'idée qui fait naître le tissu. Il s'appelait AggioBubbles jusqu'au 2026-12-19.
 
 Il est indépendant d'AggioAssistant : AggioAssistant n'a qu'un bouton qui ouvre l'accueil (`index.html`), qui mène à l'éditeur (`app.html`).
 
-**État : prototype.** Ouvrir `index.html` (l'accueil) ou `app.html` (l'éditeur) dans un navigateur : rien à compiler, aucune dépendance, aucun serveur.
+**État : prototype.** Il s'ouvre à <https://bandolo.aggiolabs.app>, publié par GitHub Pages depuis `main`. Sur un ordinateur, ouvrir `index.html` (l'accueil) ou `app.html` (l'éditeur) dans un navigateur : rien à compiler, aucune dépendance, aucun serveur.
 
 | Fichier | Contenu |
 |---|---|
@@ -14,6 +16,7 @@ Il est indépendant d'AggioAssistant : AggioAssistant n'a qu'un bouton qui ouvre
 | `app.html` | L'éditeur : projets, diagramme, plan, matrice d'adjacence, superficies, fiches-locaux, rapport, import et export JSON |
 | `programme.schema.json` | Le format `aggioassistant.programme/1` (JSON Schema), unités SI |
 | `exemple-maison.json` | Une maison exemple, aussi intégrée à l'éditeur |
+| `CNAME` | Le domaine du site, lu par GitHub Pages ; son enregistrement DNS est un CNAME vers `aggio-labs.github.io` |
 | `CLAUDE.md` | Les règles que suit le plan, fixées par le concepteur, mises à jour à chaque nouvelle règle |
 
 Le détail de chaque fonction est dans le [README anglais](README.md).
