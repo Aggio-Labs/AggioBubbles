@@ -132,7 +132,7 @@ footer a { display: inline-block; padding: 12px 4px; }
               </a>
           </li>
           <li class="app-menu-home">
-              <a href="https://aggiolabs.com/" id="aggio" data-t="mAll">Toutes les applications d'Aggio Labs</a>
+              <a href="https://aggiolabs.app/" id="aggio" data-t="mAll">Toutes les applications d'Aggio Labs</a>
           </li>
       </ul>
   </nav>
@@ -267,7 +267,7 @@ function setLang(lang) {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach((e) => { if (t[e.dataset.t] != null) e.innerHTML = t[e.dataset.t]; });
   document.title = APP_TITLE[lang];
-  document.getElementById("aggio").href = lang === "en" ? "https://aggiolabs.com/en/" : "https://aggiolabs.com/";
+  document.getElementById("aggio").href = lang === "en" ? "https://aggiolabs.app/en/" : "https://aggiolabs.app/";
   document.querySelector(".app-menu-button").setAttribute("aria-label", lang === "en" ? "Bandolo, change application" : "Bandolo, changer d'application");
   document.getElementById("app-menu").setAttribute("aria-label", lang === "en" ? "Applications of Aggio Labs" : "Applications d'Aggio Labs");
   const b = document.getElementById("lang");
