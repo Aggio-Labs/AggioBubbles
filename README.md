@@ -12,8 +12,10 @@ It stands on its own, independent of AggioAssistant: AggioAssistant only gets a 
 
 | File | What it holds |
 |---|---|
-| `index.html` | The home page, the entry of the site: introduces the tool (French or English) and leads into it: a new project (`app.html#new`), the example (`app.html#example`) or the projects kept in the browser; *Fichier > Accueil* comes back to it |
+| `index.html` | The home page, the entry of the site: introduces the tool (French or English) on one simple centred page and leads into it: a new project (`app.html#new`), the example (`app.html#example`) or the projects kept in the browser; *Fichier > Accueil* comes back to it |
 | `app.html` | The editor: projects, diagram, plan, adjacency matrix, areas, room data sheets, report, JSON import and export |
+| `fonts/` | Space Grotesk, the font of Aggio Labs, and its licence |
+| `favicon.svg` | The mark of Bandolo, provisional, also held inline by the two pages |
 | `programme.schema.json` | The format `aggioassistant.programme/1` (JSON Schema), SI units |
 | `exemple-maison.json` | A sample house, also held inline by the editor |
 | `CNAME` | The domain of the site, read by GitHub Pages; its DNS record is a CNAME to `aggio-labs.github.io` |
@@ -50,3 +52,16 @@ History: started in `Aggio-Labs/AggioAssistant-Core` (`web/programme`, pull requ
 ## With a host application
 
 In WebView2 the page sends `{ type: "programme", programme }` to its host on every change (`chrome.webview.postMessage`) and loads what the host sends as `{ type: "load", programme }`. `window.programme` (`get`, `set`, `problems`, `totals`) is the same interface for the tests.
+
+## Look
+
+The two pages follow the [Web Design convention](https://github.com/Aggio-Labs/.github/blob/main/conventions/WebDesign.md) of Aggio Labs: the green of Bandolo on the bar, the mark, the links and the main button, the rest neutral, in light and dark mode. The colours of the zones, the red of a link to avoid and the orange of an entrance keep their meaning.
+
+## Credits
+
+| What | By | What it is used for |
+|---|---|---|
+| [Space Grotesk](https://github.com/floriankarsten/space-grotesk) | Florian Karsten, SIL Open Font License 1.1 (`fonts/OFL.txt`) | The font of the pages |
+| [GitHub Pages](https://docs.github.com/pages) | GitHub | Hosts the site |
+
+Bandolo is not affiliated with these projects or companies; their names and marks belong to their owners.
