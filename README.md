@@ -14,6 +14,7 @@ It stands on its own, independent of AggioAssistant: AggioAssistant only gets a 
 |---|---|
 | `index.html` | The home page, the entry of the site: introduces the tool (French or English) on one simple centred page and leads into it: a new project (`app.html#new`), the example (`app.html#example`) or the projects kept in the browser; *Fichier > Accueil* comes back to it |
 | `app.html` | The editor: projects, diagram, plan, adjacency matrix, areas, room data sheets, report, JSON import and export |
+| `app-menu.css` | The look of the menu of the bar that goes to the other applications, copied from `assets/web` of `Aggio-Labs/.github`, as its HTML in the two pages |
 | `fonts/` | Space Grotesk, the font of Aggio Labs, and its licence |
 | `favicon.svg` | The mark of Bandolo, provisional, also held inline by the two pages |
 | `programme.schema.json` | The format `aggioassistant.programme/1` (JSON Schema), SI units |

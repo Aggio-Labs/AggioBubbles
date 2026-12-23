@@ -14,6 +14,7 @@ Il est indépendant d'AggioAssistant : AggioAssistant n'a qu'un bouton qui ouvre
 |---|---|
 | `index.html` | La page d'accueil, l'entrée du site : présente l'outil (français ou anglais) et y mène : un nouveau projet (`app.html#new`), l'exemple (`app.html#example`) ou les projets gardés dans le navigateur ; *Fichier > Accueil* y revient |
 | `app.html` | L'éditeur : projets, diagramme, plan, matrice d'adjacence, superficies, fiches-locaux, rapport, import et export JSON |
+| `app-menu.css` | L'apparence du menu de la barre qui mène aux autres applications, copiée de `assets/web` de `Aggio-Labs/.github`, comme son HTML dans les deux pages |
 | `fonts/` | Space Grotesk, la police d'Aggio Labs, et sa licence |
 | `favicon.svg` | Le logo de Bandolo, provisoire, aussi intégré aux deux pages |
 | `programme.schema.json` | Le format `aggioassistant.programme/1` (JSON Schema), unités SI |
