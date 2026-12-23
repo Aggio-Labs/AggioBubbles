@@ -5,115 +5,182 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bandolo - Organigramme à bulles</title>
 <meta name="description" content="Dessinez le programme d'un bâtiment en organigramme à bulles et obtenez un plan schématique de chaque étage, sans IA.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app-menu.css">
 <style>
-/* Same palette as the editor (app.html), light and dark. */
+/* The font of Aggio Labs, Space Grotesk (SIL Open Font License, fonts/OFL.txt). */
+@font-face { font-family: "Space Grotesk"; font-weight: 400; src: url("fonts/SpaceGrotesk-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Space Grotesk"; font-weight: 600; src: url("fonts/SpaceGrotesk-SemiBold.ttf") format("truetype"); font-display: swap; }
+/* The look of the applications of Aggio Labs, in the green of Bandolo, light and dark (the same values as
+   app.html): https://github.com/Aggio-Labs/.github/blob/main/conventions/WebDesign.md */
 :root {
-  --bg: #f6f7f9; --panel: #ffffff; --ink: #1d232b; --muted: #6b7480; --line: #d9dde3;
-  --accent: #e8772e; --accent-ink: #ffffff; --canvas: #fbfbfc;
-  --entry: #2BB3A3; --day: #F2A541; --night: #4C6EF5; --service: #868E96; --outdoor: #51CF66;
+  --bar: #06423c; --action: #0b6b62; --accent: #0b6b62; --note: #e0efec;
+  --background: #f6f8fc; --surface: #fff; --text: #141b2b; --text-muted: #525d72; --line: #d5dbe8;
+  --radius: 8px; --radius-large: 14px;
+  /* The zones of the diagram, in the picture. */
+  --entry: #2bb3a3; --day: #f2a541; --night: #748ffc; --service: #868e96; --outdoor: #51cf66;
+  color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #15181c; --panel: #1d2127; --ink: #e6e9ee; --muted: #9aa3ae; --line: #2f353d; --canvas: #181b20; }
+  :root {
+    --accent: #5cc9bb; --note: #0d2a2a;
+    --background: #0c1120; --surface: #151c30; --text: #eef1f8; --text-muted: #a5afc4; --line: #2a334a;
+  }
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--ink);
-  font: 15px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; }
-a { color: inherit; }
-.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-header { position: sticky; top: 0; z-index: 2; background: var(--panel); border-bottom: 1px solid var(--line); }
-header .wrap { display: flex; align-items: center; gap: 12px; height: 52px; }
-header b { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-header .btn { white-space: nowrap; }
-header .grow { flex: 1; }
-.btn { display: inline-block; text-decoration: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
-  padding: 9px 16px; cursor: pointer; font: inherit; color: inherit; }
-.btn:hover { border-color: var(--muted); }
-.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
-.btn.small { padding: 5px 10px; font-size: 13px; }
-.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; padding: 56px 0 40px; }
-.hero h1 { font-size: 40px; line-height: 1.15; margin: 0 0 14px; letter-spacing: -.01em; }
-.hero h1 span { color: var(--accent); }
-.hero p.lead { font-size: 17px; color: var(--muted); margin: 0 0 24px; max-width: 34em; }
-.ctas { display: flex; gap: 10px; flex-wrap: wrap; }
-.badge { display: inline-block; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 20px; padding: 2px 10px; margin-bottom: 14px; }
-.art { background: var(--canvas); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+html, body { margin: 0; background: var(--background); color: var(--text); font: 16px/1.45 "Space Grotesk", system-ui, sans-serif; }
+a { color: var(--accent); }
+b, h1, h2, h3 { font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The bar, the same in every application: the menu of the applications (app-menu.css), the language. */
+.bar { display: flex; align-items: center; height: 52px; padding: 0 20px; background: var(--bar); color: #fff; }
+.grow { flex: 1; }
+#lang { min-width: 44px; height: 44px; margin-right: -12px; color: #fff; background: none; border: none; border-radius: var(--radius); font: inherit; font-size: 14px; cursor: pointer; }
+#lang:hover { background: rgba(255,255,255,.12); }
+#lang:focus-visible { outline-color: #fff; outline-offset: -2px; }
+main { padding: 0 20px; }
+/* The home: one centred column. */
+.home { display: flex; flex-direction: column; align-items: center; gap: 24px; max-width: 440px; margin: 0 auto; padding: 36px 0 56px; }
+.logo { display: grid; place-items: center; width: 104px; height: 104px; border: 1px solid var(--line); border-radius: 24px; background: #fff; color: var(--action); }
+.logo .mark { width: 58px; height: 58px; }
+.name { text-align: center; }
+.name h1 { margin: 0 0 8px; font-size: 32px; line-height: 1.1; letter-spacing: -.02em; }
+.name p { margin: 0; font-size: 17px; color: var(--text-muted); }
+.points { display: grid; gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.points li { position: relative; padding-left: 20px; }
+.points li::before { content: ""; position: absolute; left: 0; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font-weight: 600; text-decoration: none; }
+.btn:hover { border-color: var(--text-muted); }
+.btn.primary { background: var(--action); border-color: var(--action); color: #fff; }
+.btn.primary:hover { background: var(--bar); }
+.note { width: 100%; margin: 0; padding: 16px 18px; border-radius: var(--radius); background: var(--note); font-size: 15px; }
+.more { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+/* What tells more, further down. */
+.wrap { max-width: 960px; margin: 0 auto; }
+.art { max-width: 640px; margin: 0 auto 56px; padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-large); }
 .art svg { display: block; width: 100%; height: auto; }
-.art text { font: 600 10.5px "Segoe UI", system-ui, sans-serif; fill: #fff; text-anchor: middle; dominant-baseline: middle; }
-.art .lk { stroke: var(--muted); fill: none; }
-section { padding: 36px 0; border-top: 1px solid var(--line); }
-h2 { font-size: 22px; margin: 0 0 18px; }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
-.card h3 { font-size: 16px; margin: 0 0 6px; }
-.card p { margin: 0; color: var(--muted); font-size: 14px; }
-.steps .card h3::before { counter-increment: s; content: counter(s); display: inline-grid; place-items: center; width: 24px; height: 24px;
-  border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 13px; margin-right: 8px; }
-.feats { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-.feats .card h3 { display: flex; align-items: center; gap: 8px; }
-.feats .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
-.types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.types ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
-.end { text-align: center; padding: 44px 0; }
-.end p { color: var(--muted); margin: 0 0 18px; }
-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; padding: 18px 0 28px; }
-footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
-@media (max-width: 820px) {
-  .hero { grid-template-columns: 1fr; padding-top: 32px; gap: 24px; }
-  .hero h1 { font-size: 30px; }
-  .steps, .types { grid-template-columns: 1fr; }
-}
+.art text { font: 600 10.5px "Space Grotesk", system-ui, sans-serif; fill: #141b2b; text-anchor: middle; dominant-baseline: middle; }
+.art .lk { stroke: var(--text-muted); fill: none; }
+section { padding: 40px 0; border-top: 1px solid var(--line); }
+h2 { margin: 0 0 20px; font-size: 22px; line-height: 1.2; letter-spacing: -.01em; text-align: center; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.card { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-large); }
+.card h3 { margin: 0 0 6px; font-size: 17px; }
+.card p, .card ul { margin: 0; color: var(--text-muted); font-size: 15px; }
+.card ul { padding-left: 18px; }
+.card li::marker { color: var(--accent); }
+.end { text-align: center; }
+.end p { margin: 0 0 20px; color: var(--text-muted); }
+footer { padding: 14px 20px; border-top: 1px solid var(--line); color: var(--text-muted); font-size: 14px; text-align: center; }
+footer p { margin: 0; }
+footer a { display: inline-block; padding: 12px 4px; }
+@media (max-width: 820px) { .cards { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <b id="appTitle">Bandolo - Organigramme à bulles</b>
-    <span class="grow"></span>
-    <button class="btn small" id="lang" type="button" title="English">EN</button>
-    <a class="btn small primary" href="app.html" data-t="open">Ouvrir l'outil</a>
-  </div>
+<header class="bar">
+  <!-- The menu of the applications, copied from assets/web/app-menu.html of Aggio-Labs/.github (its look: app-menu.css). -->
+  <button type="button" class="app-menu-button" popovertarget="app-menu" aria-label="Bandolo, changer d'application">
+      <svg class="app-menu-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M11 12 24 8M12 14 22 25" stroke="currentColor" stroke-width="2.4"></path>
+          <g fill="currentColor"><circle cx="11" cy="13" r="8"></circle><circle cx="25" cy="8" r="4.8"></circle><circle cx="22" cy="25" r="5.8"></circle></g>
+      </svg>
+      <span>Bandolo</span>
+      <svg class="app-menu-chevron" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+  </button>
+  <nav id="app-menu" class="app-menu" popover aria-label="Applications d'Aggio Labs">
+      <ul>
+          <li>
+              <a class="app-menu-bandolo" href="index.html" aria-current="page">
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+                      <path d="M11 12 24 8M12 14 22 25" stroke="currentColor" stroke-width="2.4"></path>
+                      <g fill="currentColor"><circle cx="11" cy="13" r="8"></circle><circle cx="25" cy="8" r="4.8"></circle><circle cx="22" cy="25" r="5.8"></circle></g>
+                  </svg>
+                  <span data-t="mB"><strong>Bandolo</strong> Un programme en bulles</span>
+              </a>
+          </li>
+          <li>
+              <a class="app-menu-ordito" href="https://ordito.aggiolabs.app/">
+                  <svg viewBox="13 56 173 89" aria-hidden="true">
+                      <defs><mask id="app-menu-behind" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"></rect>
+                      <circle cx="100" cy="100" r="48.5" fill="#000"></circle></mask><mask id="app-menu-before" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"></rect>
+                      <path d="M179.7 67.8 L180 68.9 L179.9 70.2 L179.5 71.7 L178.8 73.2 L177.7 74.9 L176.2 76.6 L174.5 78.5 L172.4 80.4 L170.1 82.5 L167.4 84.6 L164.4 86.8 L161.2 89 L157.6 91.3 L153.9 93.6 L149.9 96 L145.7 98.3 L141.3 100.7 L136.7 103.1 L132 105.5 L127.2 107.8 L122.2 110.1 L117.1 112.3 L111.9 114.5 L106.7 116.7 L101.5 118.8 L96.3 120.8 L91.1 122.7 L85.9 124.5 L80.8 126.2 L75.7 127.8 L70.8 129.2 L66 130.6 L61.3 131.8 L56.8 132.8 L52.5 133.8 L48.4 134.6 L44.5 135.2 L40.8 135.7 L37.5 136.1 L34.3 136.2 L31.5 136.3 L28.9 136.2 L26.7 135.9 L24.7 135.4 L23.1 134.8 L21.8 134.1 L20.9 133.2 L20.3 132.2" fill="none" stroke="#000" stroke-width="21"></path></mask>
+                      </defs>
+                      <path d="M20.3 132.2 L20 131.1 L20.1 129.8 L20.5 128.3 L21.2 126.8 L22.3 125.1 L23.8 123.4 L25.5 121.5 L27.6 119.6 L29.9 117.5 L32.6 115.4 L35.6 113.2 L38.9 111 L42.4 108.7 L46.1 106.4 L50.1 104 L54.3 101.7 L58.7 99.3 L63.3 96.9 L68 94.5 L72.8 92.2 L77.8 89.9 L82.9 87.7 L88.1 85.5 L93.3 83.3 L98.5 81.2 L103.7 79.2 L108.9 77.3 L114.1 75.5 L119.2 73.8 L124.3 72.2 L129.2 70.8 L134 69.4 L138.7 68.2 L143.2 67.2 L147.5 66.2 L151.6 65.4 L155.5 64.8 L159.2 64.3 L162.6 63.9 L165.7 63.8 L168.5 63.7 L171.1 63.9 L173.3 64.1 L175.3 64.6 L176.9 65.2 L178.2 65.9 L179.1 66.8 L179.7 67.8" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" mask="url(#app-menu-behind)"></path>
+                      <circle cx="100" cy="100" r="38" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" mask="url(#app-menu-before)"></circle>
+                      <path d="M179.7 67.8 L180 68.9 L179.9 70.2 L179.5 71.7 L178.8 73.2 L177.7 74.9 L176.2 76.6 L174.5 78.5 L172.4 80.4 L170.1 82.5 L167.4 84.6 L164.4 86.8 L161.2 89 L157.6 91.3 L153.9 93.6 L149.9 96 L145.7 98.3 L141.3 100.7 L136.7 103.1 L132 105.5 L127.2 107.8 L122.2 110.1 L117.1 112.3 L111.9 114.5 L106.7 116.7 L101.5 118.8 L96.3 120.8 L91.1 122.7 L85.9 124.5 L80.8 126.2 L75.7 127.8 L70.8 129.2 L66 130.6 L61.3 131.8 L56.8 132.8 L52.5 133.8 L48.4 134.6 L44.5 135.2 L40.8 135.7 L37.5 136.1 L34.3 136.2 L31.5 136.3 L28.9 136.2 L26.7 135.9 L24.7 135.4 L23.1 134.8 L21.8 134.1 L20.9 133.2 L20.3 132.2" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"></path>
+                  </svg>
+                  <span data-t="mO"><strong>Ordito</strong> Un bâtiment en mots</span>
+              </a>
+          </li>
+          <li>
+              <a class="app-menu-trama" href="https://trama.aggiolabs.app/">
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+                      <g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M3.5 14h9M8 14v12" opacity=".7"></path><path d="M14.5 6h14M21.5 6v20"></path></g>
+                  </svg>
+                  <span data-t="mT"><strong>Trama</strong> Un dépôt GitHub en graphe</span>
+              </a>
+          </li>
+          <li class="app-menu-home">
+              <a href="https://aggiolabs.com/" id="aggio" data-t="mAll">Toutes les applications d'Aggio Labs</a>
+          </li>
+      </ul>
+  </nav>
+  <span class="grow"></span>
+  <button id="lang" type="button" lang="en" title="English">EN</button>
 </header>
 
-<main class="wrap">
-  <div class="hero">
-    <div>
-      <span class="badge" data-t="badge">Prototype · gratuit · sans installation</span>
-      <h1 data-t="h1" data-html>Du programme au plan, <span>bulle par bulle</span>.</h1>
-      <p class="lead" data-t="lead">Dessinez le programme architectural d'un bâtiment en organigramme à bulles&nbsp;: chaque pièce est une bulle, chaque relation un lien. L'outil en tire un plan schématique de chaque étage sur son terrain, sans IA, et un rapport prêt pour la suite.</p>
-      <div class="ctas">
-        <a class="btn primary" href="app.html#new" data-t="new">Commencer un projet</a>
-        <a class="btn" href="app.html#example" data-t="example">Voir un exemple</a>
-        <a class="btn" href="app.html" data-t="mine">Mes projets</a>
-      </div>
+<main>
+  <div class="home">
+    <div class="logo"><svg class="mark" aria-hidden="true" viewBox="0 0 32 32" fill="currentColor" stroke="currentColor" stroke-width="2.4"><path d="M11 12 24 8M12 14 22 25"/><circle cx="11" cy="13" r="7"/><circle cx="25" cy="8" r="3.6"/><circle cx="22" cy="25" r="4.6"/></svg></div>
+    <div class="name">
+      <h1>Bandolo</h1>
+      <p data-t="lead">Du programme au plan, bulle par bulle.</p>
     </div>
-    <div class="art" aria-hidden="true">
-      <!-- A small bubble diagram: size follows the area, colour the zone, double line = required link. -->
-      <svg viewBox="0 0 420 300">
-        <g class="lk" stroke-width="1.5">
-          <path d="M110 70 L205 120"/><path d="M114 64 L209 114"/>
-          <path d="M205 120 L320 90"/><path d="M207 126 L322 96"/>
-          <path d="M205 120 L230 225"/>
-          <path d="M230 225 L120 230"/><path d="M230 231 L120 236"/>
-          <path d="M230 225 L340 215" stroke-dasharray="5 4"/>
-          <path d="M320 90 L380 160"/>
-          <path d="M120 233 L60 160" stroke-dasharray="5 4"/>
-          <path d="M60 160 L110 70" stroke="#c92a2a" stroke-dasharray="2 3"/>
-        </g>
-        <circle cx="110" cy="67" r="30" fill="var(--entry)"/><text x="110" y="67" data-t="b1">Entrée</text>
-        <circle cx="205" cy="120" r="46" fill="var(--day)"/><text x="205" y="120" data-t="b2">Séjour</text>
-        <circle cx="320" cy="90" r="36" fill="var(--day)"/><text x="320" y="90" data-t="b3">Cuisine</text>
-        <circle cx="380" cy="160" r="28" fill="var(--outdoor)"/><text x="380" y="160" data-t="b4">Terrasse</text>
-        <rect x="200" y="210" width="60" height="30" rx="15" fill="#adb5bd" opacity=".9"/><text x="230" y="225" data-t="b5">Passage</text>
-        <circle cx="120" cy="233" r="40" fill="var(--night)"/><text x="120" y="233" data-t="b6">Chambre</text>
-        <circle cx="340" cy="230" r="28" fill="var(--night)"/><text x="340" y="230" data-t="b7">Bain</text>
-        <circle cx="60" cy="160" r="33" fill="var(--service)"/><text x="60" y="160" data-t="b8">Rangement</text>
-      </svg>
+    <ul class="points">
+      <li data-t="p1"><b>Le diagramme</b>&nbsp;: chaque pièce est une bulle.</li>
+      <li data-t="p2"><b>Le plan</b> de chaque étage, calculé du diagramme.</li>
+      <li data-t="p3"><b>Le rapport</b>, prêt à imprimer.</li>
+    </ul>
+    <a class="btn primary" href="app.html#new" data-t="new">Commencer un projet</a>
+    <p class="note" data-t="note">Prototype gratuit, sans installation. Le plan est calculé sans IA.</p>
+    <div class="more">
+      <a class="btn" href="app.html#example" data-t="example">Voir un exemple</a>
+      <a class="btn" href="app.html" data-t="mine">Mes projets</a>
     </div>
+  </div>
+
+  <div class="wrap">
+  <div class="art" aria-hidden="true">
+    <!-- A small bubble diagram: size follows the area, colour the zone, double line = required link. -->
+    <svg viewBox="0 0 420 300">
+      <g class="lk" stroke-width="1.5">
+        <path d="M110 70 L205 120"/><path d="M114 64 L209 114"/>
+        <path d="M205 120 L320 90"/><path d="M207 126 L322 96"/>
+        <path d="M205 120 L230 225"/>
+        <path d="M230 225 L120 230"/><path d="M230 231 L120 236"/>
+        <path d="M230 225 L340 215" stroke-dasharray="5 4"/>
+        <path d="M320 90 L380 160"/>
+        <path d="M120 233 L60 160" stroke-dasharray="5 4"/>
+        <path d="M60 160 L110 70" stroke="#c92a2a" stroke-dasharray="2 3"/>
+      </g>
+      <circle cx="110" cy="67" r="30" fill="var(--entry)"/><text x="110" y="67" data-t="b1">Entrée</text>
+      <circle cx="205" cy="120" r="46" fill="var(--day)"/><text x="205" y="120" data-t="b2">Séjour</text>
+      <circle cx="320" cy="90" r="36" fill="var(--day)"/><text x="320" y="90" data-t="b3">Cuisine</text>
+      <circle cx="380" cy="160" r="28" fill="var(--outdoor)"/><text x="380" y="160" data-t="b4">Terrasse</text>
+      <rect x="200" y="210" width="60" height="30" rx="15" fill="#adb5bd" opacity=".9"/><text x="230" y="225" data-t="b5">Passage</text>
+      <circle cx="120" cy="233" r="40" fill="var(--night)"/><text x="120" y="233" data-t="b6">Chambre</text>
+      <circle cx="340" cy="230" r="28" fill="var(--night)"/><text x="340" y="230" data-t="b7">Bain</text>
+      <circle cx="60" cy="160" r="33" fill="var(--service)"/><text x="60" y="160" data-t="b8">Rangement</text>
+    </svg>
   </div>
 
   <section>
     <h2 data-t="howT">Comment ça marche</h2>
-    <div class="steps">
+    <div class="cards">
       <div class="card"><h3 data-t="s1T">Le diagramme</h3><p data-t="s1">Ajoutez les pièces avec leur superficie et leur zone, puis tirez les liens d'un appui long&nbsp;: obligatoire, souhaité, indirect ou à éviter. Partez d'un modèle (bungalow, cottage, triplex, tour…) ou d'une page blanche.</p></div>
       <div class="card"><h3 data-t="s2T">Le plan</h3><p data-t="s2">Un plan schématique de chaque étage, calculé du diagramme sur son terrain et dans ses marges&nbsp;: barre, L, T, U, cour, éclaté ou fluide. Dimensions minimales, escaliers et ascenseurs superposés, corridors au minimum.</p></div>
       <div class="card"><h3 data-t="s3T">Le rapport</h3><p data-t="s3">Tout le projet en un document&nbsp;: PDF à imprimer, ou texte Markdown à donner à une IA qui dessine le plan technique et le modèle 3D. Export SVG, DXF et JSON.</p></div>
@@ -122,19 +189,19 @@ footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space
 
   <section>
     <h2 data-t="featT">Ce que l'outil fait pour vous</h2>
-    <div class="feats">
-      <div class="card"><h3><span class="dot" style="background:var(--entry)"></span><span data-t="f1T">Matrice d'adjacence</span></h3><p data-t="f1">La matrice triangulaire des relations, modifiable d'un clic, toujours à jour avec le diagramme.</p></div>
-      <div class="card"><h3><span class="dot" style="background:var(--day)"></span><span data-t="f2T">Superficies</span></h3><p data-t="f2">Superficies nettes par zone et par étage, facteur brut, espaces extérieurs à part.</p></div>
-      <div class="card"><h3><span class="dot" style="background:var(--night)"></span><span data-t="f3T">Logements types</span></h3><p data-t="f3">Un modèle de logement (studio, 3½, 4½, 5½) appliqué à tous les logements de son type, détaillé pièce par pièce sur le plan.</p></div>
-      <div class="card"><h3><span class="dot" style="background:var(--service)"></span><span data-t="f4T">Codes et vérifications</span></h3><p data-t="f4">Dimensions minimales du CNB, du Code de l'Ontario et de la SHQ&nbsp;; issues opposées, accès de chaque logement, porte-à-faux&nbsp;: ce qui reste à revoir est listé.</p></div>
-      <div class="card"><h3><span class="dot" style="background:var(--outdoor)"></span><span data-t="f5T">Terrain et marges</span></h3><p data-t="f5">Lot, marges de recul, coefficient d'emprise et densité&nbsp;: le plan ne dépasse jamais le terrain.</p></div>
-      <div class="card"><h3><span class="dot" style="background:var(--accent)"></span><span data-t="f6T">Fiches-locaux</span></h3><p data-t="f6">Une fiche imprimable par pièce, avec ses exigences et ses relations.</p></div>
+    <div class="cards">
+      <div class="card"><h3 data-t="f1T">Matrice d'adjacence</h3><p data-t="f1">La matrice triangulaire des relations, modifiable d'un clic, toujours à jour avec le diagramme.</p></div>
+      <div class="card"><h3 data-t="f2T">Superficies</h3><p data-t="f2">Superficies nettes par zone et par étage, facteur brut, espaces extérieurs à part.</p></div>
+      <div class="card"><h3 data-t="f3T">Logements types</h3><p data-t="f3">Un modèle de logement (studio, 3½, 4½, 5½) appliqué à tous les logements de son type, détaillé pièce par pièce sur le plan.</p></div>
+      <div class="card"><h3 data-t="f4T">Codes et vérifications</h3><p data-t="f4">Dimensions minimales du CNB, du Code de l'Ontario et de la SHQ&nbsp;; issues opposées, accès de chaque logement, porte-à-faux&nbsp;: ce qui reste à revoir est listé.</p></div>
+      <div class="card"><h3 data-t="f5T">Terrain et marges</h3><p data-t="f5">Lot, marges de recul, coefficient d'emprise et densité&nbsp;: le plan ne dépasse jamais le terrain.</p></div>
+      <div class="card"><h3 data-t="f6T">Fiches-locaux</h3><p data-t="f6">Une fiche imprimable par pièce, avec ses exigences et ses relations.</p></div>
     </div>
   </section>
 
   <section>
     <h2 data-t="typesT">Pour quels projets</h2>
-    <div class="types">
+    <div class="cards">
       <div class="card"><h3 data-t="t1T">Unifamiliale</h3><ul><li data-t="t1a">Bungalow avec sous-sol</li><li data-t="t1b">Cottage de deux étages</li></ul></div>
       <div class="card"><h3 data-t="t2T">Multiplex</h3><ul><li data-t="t2a">Triplex</li><li data-t="t2b">Sixplex</li></ul></div>
       <div class="card"><h3 data-t="t3T">Tour d'habitation</h3><ul><li data-t="t3a">Tour de 10 étages</li><li data-t="t3b">Tour mixte de 16 étages</li></ul></div>
@@ -144,24 +211,27 @@ footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space
   <section class="end">
     <h2 data-t="endT">Prêt à dessiner&nbsp;?</h2>
     <p data-t="end">Rien à installer&nbsp;: vos projets restent dans votre navigateur et s'enregistrent en fichier JSON.</p>
-    <a class="btn primary" href="app.html#new" data-t="new">Commencer un projet</a>
+    <a class="btn" href="app.html#new" data-t="new">Commencer un projet</a>
   </section>
+  </div>
 </main>
 
 <footer>
-  <div class="wrap">
-    <span>© Aggio Labs · <span data-t="license">Licence GPL v3</span></span>
-    <a href="https://github.com/Aggio-Labs/Bandolo" data-t="source">Code source</a>
-  </div>
+  <p data-t="by">Une application libre d'Aggio Labs</p>
+  <p><a href="https://github.com/Aggio-Labs/Bandolo" data-t="source">Code source, licence GPL v3</a>
+    <a href="https://github.com/floriankarsten/space-grotesk" data-t="font">Police Space Grotesk, de Florian Karsten (OFL 1.1)</a>
+    <a href="https://docs.github.com/pages" data-t="host">Hébergé par GitHub Pages</a></p>
 </footer>
 
 <script>
 // French by default; English from ?lang=en, the browser, or the EN / FR button (kept in the browser).
 const APP_TITLE = { en: "Bandolo - Bubble Diagram", fr: "Bandolo - Organigramme à bulles" };
 const EN = {
-  open: "Open the tool", badge: "Prototype · free · nothing to install",
-  h1: "From programme to plan, <span>bubble by bubble</span>.",
-  lead: "Draw the architectural programme of a building as a bubble diagram: each room a bubble, each relation a link. The tool computes a schematic plan of each floor on its lot, without AI, and a report ready for what comes next.",
+  mB: "<strong>Bandolo</strong> A program in bubbles", mO: "<strong>Ordito</strong> A building in words",
+  mT: "<strong>Trama</strong> A GitHub repository as a graph", mAll: "All the applications of Aggio Labs",
+  lead: "From programme to plan, bubble by bubble.",
+  p1: "<b>The diagram</b>: each room is a bubble.", p2: "<b>The plan</b> of each floor, computed from the diagram.", p3: "<b>The report</b>, ready to print.",
+  note: "Free prototype, nothing to install. The plan is computed without AI.",
   new: "Start a project", example: "See an example", mine: "My projects",
   b1: "Entry", b2: "Living", b3: "Kitchen", b4: "Terrace", b5: "Passage", b6: "Bedroom", b7: "Bath", b8: "Storage",
   howT: "How it works",
@@ -180,7 +250,8 @@ const EN = {
   t2T: "Multiplex", t2a: "Triplex", t2b: "Sixplex",
   t3T: "Apartment tower", t3a: "10-storey tower", t3b: "16-storey mixed-use tower",
   endT: "Ready to draw?", end: "Nothing to install: your projects stay in your browser and save as a JSON file.",
-  license: "GPL v3 licence", source: "Source code",
+  by: "A free and open source application by Aggio Labs", source: "Source code, GPL v3 licence",
+  font: "Space Grotesk font, by Florian Karsten (OFL 1.1)", host: "Hosted by GitHub Pages",
 };
 const FR = {};
 document.querySelectorAll("[data-t]").forEach((e) => { FR[e.dataset.t] = e.innerHTML; });
@@ -188,9 +259,12 @@ function setLang(lang) {
   const t = lang === "en" ? EN : FR;
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach((e) => { if (t[e.dataset.t] != null) e.innerHTML = t[e.dataset.t]; });
-  document.title = document.getElementById("appTitle").textContent = APP_TITLE[lang];
+  document.title = APP_TITLE[lang];
+  document.getElementById("aggio").href = lang === "en" ? "https://aggiolabs.com/en/" : "https://aggiolabs.com/";
+  document.querySelector(".app-menu-button").setAttribute("aria-label", lang === "en" ? "Bandolo, change application" : "Bandolo, changer d'application");
+  document.getElementById("app-menu").setAttribute("aria-label", lang === "en" ? "Applications of Aggio Labs" : "Applications d'Aggio Labs");
   const b = document.getElementById("lang");
-  b.textContent = lang === "en" ? "FR" : "EN"; b.title = lang === "en" ? "Français" : "English";
+  b.textContent = lang === "en" ? "FR" : "EN"; b.lang = lang === "en" ? "fr" : "en"; b.title = lang === "en" ? "Français" : "English";
   try { localStorage.setItem("aggiobubbles.home.lang", lang); } catch (e) { /* nothing */ }
 }
 let lang = new URLSearchParams(location.search).get("lang");

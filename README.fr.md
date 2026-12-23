@@ -14,6 +14,9 @@ Il est indépendant d'AggioAssistant : AggioAssistant n'a qu'un bouton qui ouvre
 |---|---|
 | `index.html` | La page d'accueil, l'entrée du site : présente l'outil (français ou anglais) et y mène : un nouveau projet (`app.html#new`), l'exemple (`app.html#example`) ou les projets gardés dans le navigateur ; *Fichier > Accueil* y revient |
 | `app.html` | L'éditeur : projets, diagramme, plan, matrice d'adjacence, superficies, fiches-locaux, rapport, import et export JSON |
+| `app-menu.css` | L'apparence du menu de la barre qui mène aux autres applications, copiée de `assets/web` de `Aggio-Labs/.github`, comme son HTML dans les deux pages |
+| `fonts/` | Space Grotesk, la police d'Aggio Labs, et sa licence |
+| `favicon.svg` | Le logo de Bandolo, provisoire, aussi intégré aux deux pages |
 | `programme.schema.json` | Le format `aggioassistant.programme/1` (JSON Schema), unités SI |
 | `exemple-maison.json` | Une maison exemple, aussi intégrée à l'éditeur |
 | `CNAME` | Le domaine du site, lu par GitHub Pages ; son enregistrement DNS est un CNAME vers `aggio-labs.github.io` |
@@ -27,3 +30,12 @@ En bref, deux réglages qui guident le plan :
 - **Catégorie du projet** (*Projet > Catégorie* : *Économique*, *Qualité/prix*, *Luxe*) : elle fixe la superficie habituelle de chaque type de pièce, signale celles du diagramme à plus de 30 % de cette valeur, ajuste les superficies en proportion quand elle change (annulable) et, en *Luxe*, relève les minimums du code de 15 %.
 
 Historique : commencé dans `Aggio-Labs/AggioAssistant-Core` (`web/programme`, pull request #7), déplacé ici avec son historique le 2026-12-07.
+
+## Crédits
+
+| Quoi | Par | À quoi ça sert |
+|---|---|---|
+| [Space Grotesk](https://github.com/floriankarsten/space-grotesk) | Florian Karsten, SIL Open Font License 1.1 (`fonts/OFL.txt`) | La police des pages |
+| [GitHub Pages](https://docs.github.com/fr/pages) | GitHub | Héberge le site |
+
+Bandolo n'est pas affilié à ces projets ou entreprises ; leurs noms et marques appartiennent à leurs propriétaires.

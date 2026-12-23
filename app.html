@@ -4,43 +4,69 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bandolo - Organigramme à bulles</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app-menu.css">
 <style>
+/* The font of Aggio Labs, Space Grotesk (SIL Open Font License, fonts/OFL.txt). */
+@font-face { font-family: "Space Grotesk"; font-weight: 400; src: url("fonts/SpaceGrotesk-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Space Grotesk"; font-weight: 600; src: url("fonts/SpaceGrotesk-SemiBold.ttf") format("truetype"); font-display: swap; }
+/* The look of the applications of Aggio Labs, in the green of Bandolo, light and dark (the same values as
+   index.html): https://github.com/Aggio-Labs/.github/blob/main/conventions/WebDesign.md
+   --sel, --danger, --canvas and --grid are the editor's own. */
 :root {
-  --bg: #f6f7f9; --panel: #ffffff; --ink: #1d232b; --muted: #6b7480; --line: #d9dde3;
-  --accent: #e8772e; --accent-ink: #ffffff; --sel: #e8772e; --danger: #c92a2a; --canvas: #fbfbfc;
-  --grid: #eef0f3;
+  --bar: #06423c; --action: #0b6b62; --accent: #0b6b62; --note: #e0efec;
+  --background: #f6f8fc; --surface: #fff; --text: #141b2b; --text-muted: #525d72; --line: #d5dbe8;
+  --radius: 8px; --radius-large: 14px;
+  --sel: var(--accent); --danger: #c92a2a; --canvas: #fff; --grid: #edf0f6;
+  color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #15181c; --panel: #1d2127; --ink: #e6e9ee; --muted: #9aa3ae; --line: #2f353d;
-    --canvas: #181b20; --grid: #20252b;
+    --accent: #5cc9bb; --note: #0d2a2a;
+    --background: #0c1120; --surface: #151c30; --text: #eef1f8; --text-muted: #a5afc4; --line: #2a334a;
+    --danger: #ff8787; --canvas: #0c1120; --grid: #182036;
   }
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
-  font: 13px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--background); color: var(--text);
+  font: 15px/1.4 "Space Grotesk", system-ui, sans-serif; }
+b, h1, h2, h3, th { font-weight: 600; }
 button, select, input, textarea { font: inherit; color: inherit; }
-button { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
-button:hover { border-color: var(--muted); }
+input { accent-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-height: 44px; padding: 5px 12px; cursor: pointer; }
+button:hover { border-color: var(--text-muted); }
 button:disabled { opacity: .4; cursor: default; }
-button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.primary { background: var(--action); color: #fff; border-color: var(--action); font-weight: 600; }
+button.primary:hover { background: var(--bar); }
+/* What is chosen or open: the colour of the note, so the main button stays the only one in full colour. */
+button.on { background: var(--note); border-color: var(--accent); }
 button.danger { color: var(--danger); }
-input, select, textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; width: 100%; }
-label { display: block; color: var(--muted); font-size: 12px; margin: 8px 0 2px; }
+input, select, textarea { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-height: 40px; padding: 4px 8px; width: 100%; }
+input[type="checkbox"], input[type="range"] { min-height: 0; }
+input[type="checkbox"] { width: 18px; height: 18px; vertical-align: -3px; }
+label { display: block; color: var(--text-muted); font-size: 14px; margin: 8px 0 2px; }
 #app { display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); height: 100%; }
 #app > * { min-width: 0; }
-header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-header h1 { font-size: 14px; margin: 0 12px 0 0; font-weight: 600; }
-header .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
-.tabs { display: flex; gap: 2px; }
-.tabs button { border-radius: 6px 6px 0 0; border-bottom: none; }
+/* The bar: the menu of the applications (app-menu.css), the tabs, the tools of the diagram, Fichier.
+   Under 1580 px wide the tools take a line of their own, below it. */
+header { display: flex; align-items: center; gap: 0 8px; padding: 0 12px; background: var(--bar); color: #fff; flex-wrap: wrap; }
+.app-menu-button { height: 52px; }
+.tabs button:focus-visible, #bFile:focus-visible { outline-color: #fff; outline-offset: -3px; }
+.tabs { display: flex; gap: 2px; align-self: flex-end; }
+.tabs button { background: none; border: none; border-radius: var(--radius) var(--radius) 0 0; font-size: 14px; white-space: nowrap; }
+.tabs button:hover, #bFile:hover { background: rgba(255,255,255,.14); }
+.tabs button.on { background: var(--surface); color: var(--text); font-weight: 600; }
+#bFile { background: none; border-color: rgba(255,255,255,.45); font-size: 14px; }
 main { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
 header .grow { flex: 1; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .seg button { border: none; border-radius: 0; border-right: 1px solid var(--line); }
-.seg button:last-child { border-right: none; color: var(--muted); }
-#tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.seg button:last-child { border-right: none; color: var(--text-muted); }
+#tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; color: var(--text); font-size: 14px; }
+@media (max-width: 1579px) {
+  #tools { order: 1; flex: 1 0 calc(100% + 24px); margin: 0 -12px; padding: 5px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+}
 body:not(.on-diagram) #tools { display: none; }
 #views { position: relative; min-height: 0; overflow: hidden; }
 .view { position: absolute; inset: 0; overflow: auto; display: none; }
@@ -51,26 +77,26 @@ body:not(.on-diagram) #tools { display: none; }
 #svg .room text { pointer-events: none; }
 #svg .link { cursor: pointer; }
 #svg .hit { stroke: transparent; stroke-width: 14; fill: none; }
-.panel h2 { font-size: 13px; margin: 0 0 6px; }
-.panel .hint, .hint { color: var(--muted); font-size: 12px; }
+.panel h2 { font-size: 16px; margin: 0 0 6px; }
+.panel .hint, .hint { color: var(--text-muted); font-size: 14px; }
 .proj { max-width: 1240px; columns: 360px 3; column-gap: 32px; }
 .proj section { break-inside: avoid; padding-bottom: 14px; }
 .proj h2 { font-size: 14px; margin: 0 0 6px; }
 .proj h2.sub { margin-top: 16px; }
 /* Floating details window: moved by its title, never docked. */
-#win { position: fixed; z-index: 18; display: none; width: 320px; max-width: calc(100vw - 16px); max-height: calc(100vh - 90px);
-  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 34px rgba(0,0,0,.25); flex-direction: column; }
+#win { position: fixed; z-index: 18; display: none; width: 350px; max-width: calc(100vw - 16px); max-height: calc(100vh - 90px);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-large); flex-direction: column; }
 #win.open { display: flex; }
 #winHead { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--line); cursor: move; touch-action: none; user-select: none; }
 #winTitle { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #winHead .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 #winDel { color: var(--danger); padding: 4px 9px; flex: none; }
-#winX { width: 32px; height: 32px; padding: 0; border-radius: 16px; flex: none; }
+#winX { width: 44px; height: 44px; padding: 0; flex: none; }
 #winBody { overflow: auto; padding: 4px 12px 12px; }
-.menu { position: fixed; z-index: 20; display: none; min-width: 180px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.22); padding: 4px; }
+.menu { position: fixed; z-index: 20; display: none; min-width: 180px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px; }
 .menu.open { display: block; }
-.menu button { display: block; width: 100%; text-align: left; border: none; background: none; padding: 9px 10px; border-radius: 7px; }
-.menu button:hover { background: var(--bg); }
+.menu button { display: block; width: 100%; min-height: 44px; text-align: left; border: none; background: none; padding: 9px 10px; border-radius: var(--radius); }
+.menu button:hover { background: var(--background); }
 #addMenu { max-height: 70vh; overflow-y: auto; min-width: 230px; }
 #addMenu button { display: flex; align-items: center; gap: 8px; padding: 7px 10px; }
 #addMenu .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 10px; }
@@ -80,37 +106,37 @@ body:not(.on-diagram) #tools { display: none; }
 .tpl:hover { border-color: var(--accent); }
 #newDlg { width: min(520px, 92vw); max-height: 86vh; overflow-y: auto; }
 .projlist { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
-.prow { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.prow { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
 .prow:hover { border-color: var(--accent); }
 .prow.cur { border-color: var(--accent); }
 .prow div { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .prow button { flex: 0 0 auto; }
-.row { display: flex; gap: 6px; }
+.row { display: flex; gap: 6px; align-items: flex-end; }
 .row > * { flex: 1; }
-.req { display: grid; grid-template-columns: 1fr 90px 22px; gap: 4px; margin-bottom: 4px; }
+.req { display: grid; grid-template-columns: minmax(0, 1fr) 90px 44px; gap: 4px; margin-bottom: 4px; }
 .req button { padding: 0; }
-#legend { position: absolute; left: 10px; bottom: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+#legend { position: absolute; left: 10px; bottom: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; font-size: 14px; }
 #legend .z { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; }
 #legend .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 #legend svg { vertical-align: middle; }
-#status { position: absolute; right: 10px; top: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 12px; color: var(--muted); }
+#status { position: absolute; right: 10px; top: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 10px; font-size: 14px; color: var(--text-muted); }
 table { border-collapse: collapse; }
 .pad { padding: 16px 20px; }
 #planView.active { display: flex; flex-direction: column; }
-.plantools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
-.plantools .creat { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--ink); }
+.plantools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.plantools .creat { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--text); }
 .plantools .creat input { width: 130px; padding: 0; }
 #planIssues.bad { color: var(--danger); }
 #planBox { flex: 1; min-height: 0; padding: 10px; }
 .planwrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 /* The floor shown: a button with its menu at the top left of the drawing. */
-.lvbtn { position: absolute; left: 10px; top: 10px; z-index: 5; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-.menu button.on { color: var(--accent); font-weight: 600; }
+.lvbtn { position: absolute; left: 10px; top: 10px; z-index: 5; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 10px; font-weight: 600; }
+.menu button.on { background: var(--note); font-weight: 600; }
 .menu hr { border: none; border-top: 1px solid var(--line); margin: 4px 0; }
-#planBox svg { display: block; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+#planBox svg { display: block; border-radius: var(--radius); }
 #matrix td, #matrix th { border: 1px solid var(--line); width: 30px; height: 30px; text-align: center; padding: 0; }
 #matrix th.r { text-align: right; padding: 0 8px; white-space: nowrap; width: auto; font-weight: normal; }
-table.mins { border-collapse: collapse; width: 100%; font-size: 12px; }
+table.mins { border-collapse: collapse; width: 100%; font-size: 14px; }
 table.mins td, table.mins th { padding: 2px 4px; text-align: left; }
 table.mins input { width: 64px; }
 #matrix th.c { height: 140px; vertical-align: bottom; font-weight: normal; }
@@ -121,51 +147,49 @@ table.mins input { width: 64px; }
 .areas td, .areas th { border-bottom: 1px solid var(--line); padding: 4px 10px; text-align: left; }
 .areas td.n, .areas th.n { text-align: right; }
 .areas tr.zone td { font-weight: 600; padding-top: 12px; }
-.areas tr.total td { font-weight: 600; border-top: 2px solid var(--ink); }
+.areas tr.total td { font-weight: 600; border-top: 2px solid var(--text); }
 .report { max-width: 900px; }
 .report h1 { font-size: 20px; margin: 0 0 4px; }
 .report h2 { font-size: 15px; margin: 22px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
-.report h3 { font-size: 13px; margin: 14px 0 6px; }
-.report table { border-collapse: collapse; width: 100%; font-size: 12px; margin-bottom: 8px; }
+.report h3 { font-size: 16px; margin: 14px 0 6px; }
+.report table { border-collapse: collapse; width: 100%; font-size: 14px; margin-bottom: 8px; }
 .report th, .report td { border: 1px solid var(--line); padding: 3px 6px; text-align: left; vertical-align: top; }
 .report td.n, .report th.n { text-align: right; white-space: nowrap; }
 .report svg { max-width: 100%; height: auto; display: block; margin: 6px 0; }
-.report pre { font-size: 8px; white-space: pre-wrap; word-break: break-all; background: #f8f9fa; padding: 8px; border-radius: 6px; }
+.report pre { font: 14px/1.4 ui-monospace, monospace; max-height: 50vh; overflow: auto; white-space: pre-wrap; word-break: break-all; background: var(--surface); border: 1px solid var(--line); padding: 8px; border-radius: var(--radius); }
 .report .floor { break-inside: avoid; }
-.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 0 0 14px; max-width: 760px; break-inside: avoid; }
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 14px; max-width: 760px; break-inside: avoid; }
 .sheet h3 { margin: 0 0 4px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
-.sheet .meta { color: var(--muted); margin-bottom: 8px; }
+.sheet .meta { color: var(--text-muted); margin-bottom: 8px; }
 .sheet ul { margin: 4px 0 8px 18px; padding: 0; }
-.chip { display: inline-block; border-radius: 10px; padding: 0 8px; font-size: 11px; color: #fff; }
+/* A zone, in its colour made paler, so the dark text reads on it. */
+.chip { display: inline-block; border-radius: var(--radius); padding: 1px 8px; font-size: 14px; color: #141b2b; box-shadow: inset 0 0 0 99px rgba(255,255,255,.35); }
 .problems li { margin-bottom: 4px; }
 .problems .bad { color: var(--danger); }
-dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; width: min(760px, 92vw); }
-dialog textarea { height: 50vh; font-family: Consolas, monospace; font-size: 12px; }
+dialog { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); width: min(760px, 92vw); }
+dialog textarea { height: 50vh; font-family: ui-monospace, monospace; font-size: 14px; }
 .relpick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
-.relpick button { display: flex; align-items: center; gap: 6px; padding: 8px; font-size: 12px; min-height: 40px; }
+.relpick button { display: flex; align-items: center; gap: 6px; padding: 8px; font-size: 14px; min-height: 40px; }
 .typepick { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
 .relpick button.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.relpick button.on svg { color: var(--ink); }
-#toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 30; display: none; background: var(--ink); color: var(--panel); border-radius: 10px; padding: 8px 8px 8px 14px; align-items: center; gap: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.relpick button.on svg { color: var(--text); }
+#toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 30; display: none; background: var(--text); color: var(--surface); border-radius: var(--radius); padding: 8px 8px 8px 14px; align-items: center; gap: 12px; }
 #toast.open { display: flex; }
-#toast button { background: none; border: none; color: var(--accent); font-weight: 600; }
+#toast button { background: none; border: none; color: inherit; font-weight: 600; text-decoration: underline; }
 #tip { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); display: none; align-items: center; gap: 8px; max-width: calc(100% - 20px);
-  background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 5px 6px 5px 14px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 2px 2px 2px 14px; font-size: 14px; }
 #tip.open { display: flex; }
-#tip button { border: none; padding: 2px 8px; border-radius: 12px; }
-@media (max-width: 760px) { #tip { top: 94px; } }
+#tip button { border: none; width: 44px; padding: 0; background: none; }
+@media (max-width: 960px) { .tabs { order: 1; overflow-x: auto; flex: 1 0 100%; } }
+@media (max-width: 760px) { #tip { top: 114px; width: calc(100% - 20px); justify-content: space-between; } }
 @media (max-width: 760px) {
-  header { gap: 6px; padding: 6px 8px; }
-  header h1 { display: none; }
-  header .grow { display: none; }
-  header button, header select { min-height: 34px; padding: 4px 9px; }
-  .tabs { overflow-x: auto; width: 100%; }
   #bLink, #relation { display: none; }   /* by finger, links come from the long press */
   .tabs button { flex: none; }
+  .plantools .creat input { width: 104px; }
   input, select, textarea { font-size: 16px; }
-  #legend { font-size: 11px; padding: 6px 8px; right: 10px; }
+  #legend { font-size: 14px; padding: 6px 8px; right: 10px; }
   #legend .rels { display: none; }
-  #status { left: 10px; right: auto; top: 52px; }
+  #status { left: 10px; right: auto; top: 64px; }
   #win { width: min(360px, calc(100vw - 16px)); max-height: 70vh; }
 }
 @media print {
@@ -173,7 +197,9 @@ dialog textarea { height: 50vh; font-family: Consolas, monospace; font-size: 12p
   html, body, #app { height: auto; overflow: visible; background: #fff; }
   #app { display: block; }
   main { display: block; }
-  .report { max-width: none; }
+  .report { max-width: none; font-size: 13px; }
+  .report table, .report .hint { font-size: 12px; }
+  .report pre { font-size: 8px; max-height: none; border: none; }
   .report h2, .report h3 { break-after: avoid; }
   .view { position: static; display: none !important; overflow: visible; }
   .view.active { display: block !important; }
@@ -184,7 +210,55 @@ dialog textarea { height: 50vh; font-family: Consolas, monospace; font-size: 12p
 <body class="on-diagram">
 <div id="app">
   <header>
-    <h1 id="appTitle">Bandolo - Organigramme à bulles</h1>
+    <!-- The menu of the applications, copied from assets/web/app-menu.html of Aggio-Labs/.github (its look: app-menu.css). -->
+    <button type="button" class="app-menu-button" popovertarget="app-menu" aria-label="Bandolo, changer d'application">
+        <svg class="app-menu-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M11 12 24 8M12 14 22 25" stroke="currentColor" stroke-width="2.4"></path>
+            <g fill="currentColor"><circle cx="11" cy="13" r="8"></circle><circle cx="25" cy="8" r="4.8"></circle><circle cx="22" cy="25" r="5.8"></circle></g>
+        </svg>
+        <span>Bandolo</span>
+        <svg class="app-menu-chevron" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+    </button>
+    <nav id="app-menu" class="app-menu" popover aria-label="Applications d'Aggio Labs">
+        <ul>
+            <li>
+                <a class="app-menu-bandolo" href="index.html" aria-current="page">
+                    <svg viewBox="0 0 32 32" aria-hidden="true">
+                        <path d="M11 12 24 8M12 14 22 25" stroke="currentColor" stroke-width="2.4"></path>
+                        <g fill="currentColor"><circle cx="11" cy="13" r="8"></circle><circle cx="25" cy="8" r="4.8"></circle><circle cx="22" cy="25" r="5.8"></circle></g>
+                    </svg>
+                    <span><strong>Bandolo</strong> Un programme en bulles</span>
+                </a>
+            </li>
+            <li>
+                <a class="app-menu-ordito" href="https://ordito.aggiolabs.app/">
+                    <svg viewBox="13 56 173 89" aria-hidden="true">
+                        <defs><mask id="app-menu-behind" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"></rect>
+                        <circle cx="100" cy="100" r="48.5" fill="#000"></circle></mask><mask id="app-menu-before" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"></rect>
+                        <path d="M179.7 67.8 L180 68.9 L179.9 70.2 L179.5 71.7 L178.8 73.2 L177.7 74.9 L176.2 76.6 L174.5 78.5 L172.4 80.4 L170.1 82.5 L167.4 84.6 L164.4 86.8 L161.2 89 L157.6 91.3 L153.9 93.6 L149.9 96 L145.7 98.3 L141.3 100.7 L136.7 103.1 L132 105.5 L127.2 107.8 L122.2 110.1 L117.1 112.3 L111.9 114.5 L106.7 116.7 L101.5 118.8 L96.3 120.8 L91.1 122.7 L85.9 124.5 L80.8 126.2 L75.7 127.8 L70.8 129.2 L66 130.6 L61.3 131.8 L56.8 132.8 L52.5 133.8 L48.4 134.6 L44.5 135.2 L40.8 135.7 L37.5 136.1 L34.3 136.2 L31.5 136.3 L28.9 136.2 L26.7 135.9 L24.7 135.4 L23.1 134.8 L21.8 134.1 L20.9 133.2 L20.3 132.2" fill="none" stroke="#000" stroke-width="21"></path></mask>
+                        </defs>
+                        <path d="M20.3 132.2 L20 131.1 L20.1 129.8 L20.5 128.3 L21.2 126.8 L22.3 125.1 L23.8 123.4 L25.5 121.5 L27.6 119.6 L29.9 117.5 L32.6 115.4 L35.6 113.2 L38.9 111 L42.4 108.7 L46.1 106.4 L50.1 104 L54.3 101.7 L58.7 99.3 L63.3 96.9 L68 94.5 L72.8 92.2 L77.8 89.9 L82.9 87.7 L88.1 85.5 L93.3 83.3 L98.5 81.2 L103.7 79.2 L108.9 77.3 L114.1 75.5 L119.2 73.8 L124.3 72.2 L129.2 70.8 L134 69.4 L138.7 68.2 L143.2 67.2 L147.5 66.2 L151.6 65.4 L155.5 64.8 L159.2 64.3 L162.6 63.9 L165.7 63.8 L168.5 63.7 L171.1 63.9 L173.3 64.1 L175.3 64.6 L176.9 65.2 L178.2 65.9 L179.1 66.8 L179.7 67.8" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" mask="url(#app-menu-behind)"></path>
+                        <circle cx="100" cy="100" r="38" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" mask="url(#app-menu-before)"></circle>
+                        <path d="M179.7 67.8 L180 68.9 L179.9 70.2 L179.5 71.7 L178.8 73.2 L177.7 74.9 L176.2 76.6 L174.5 78.5 L172.4 80.4 L170.1 82.5 L167.4 84.6 L164.4 86.8 L161.2 89 L157.6 91.3 L153.9 93.6 L149.9 96 L145.7 98.3 L141.3 100.7 L136.7 103.1 L132 105.5 L127.2 107.8 L122.2 110.1 L117.1 112.3 L111.9 114.5 L106.7 116.7 L101.5 118.8 L96.3 120.8 L91.1 122.7 L85.9 124.5 L80.8 126.2 L75.7 127.8 L70.8 129.2 L66 130.6 L61.3 131.8 L56.8 132.8 L52.5 133.8 L48.4 134.6 L44.5 135.2 L40.8 135.7 L37.5 136.1 L34.3 136.2 L31.5 136.3 L28.9 136.2 L26.7 135.9 L24.7 135.4 L23.1 134.8 L21.8 134.1 L20.9 133.2 L20.3 132.2" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"></path>
+                    </svg>
+                    <span><strong>Ordito</strong> Un bâtiment en mots</span>
+                </a>
+            </li>
+            <li>
+                <a class="app-menu-trama" href="https://trama.aggiolabs.app/">
+                    <svg viewBox="0 0 32 32" aria-hidden="true">
+                        <g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M3.5 14h9M8 14v12" opacity=".7"></path><path d="M14.5 6h14M21.5 6v20"></path></g>
+                    </svg>
+                    <span><strong>Trama</strong> Un dépôt GitHub en graphe</span>
+                </a>
+            </li>
+            <li class="app-menu-home">
+                <a href="https://aggiolabs.com/">Toutes les applications d'Aggio Labs</a>
+            </li>
+        </ul>
+    </nav>
     <div class="tabs">
       <button data-view="projectView">Projet</button>
       <button data-view="diagram" class="on">Diagramme</button>
@@ -252,7 +326,7 @@ dialog textarea { height: 50vh; font-family: Consolas, monospace; font-size: 12p
 <div id="addMenu" class="menu" role="menu"></div>
 <div id="levelMenu" class="menu" role="menu"></div>
 <dialog id="newDlg">
-  <h2 id="newTitle" style="margin-top:0;font-size:14px">Projets</h2>
+  <h2 id="newTitle" style="margin-top:0;font-size:17px">Projets</h2>
   <div class="panel" id="newBody"></div>
   <div class="row" style="justify-content:flex-end;margin-top:10px"><button id="newClose" style="flex:0">Fermer</button></div>
 </dialog>
@@ -268,7 +342,7 @@ dialog textarea { height: 50vh; font-family: Consolas, monospace; font-size: 12p
 <div id="win" role="dialog"><div id="winHead"><span class="dot" id="winDot"></span><span id="winTitle"></span><button id="winDel" title="Supprimer">Supprimer</button><button id="winX" title="Fermer">✕</button></div><div id="winBody" class="panel"></div></div>
 <div id="toast"><span id="toastText"></span><button id="toastUndo">Annuler</button></div>
 <dialog id="jsonDlg">
-  <h2 id="jTitle" style="margin-top:0;font-size:14px">Programme (JSON)</h2>
+  <h2 id="jTitle" style="margin-top:0;font-size:17px">Programme (JSON)</h2>
   <textarea id="jsonText" spellcheck="false"></textarea>
   <p id="jsonErr" style="color:var(--danger)"></p>
   <div class="row" style="justify-content:flex-end">
@@ -4136,7 +4210,7 @@ function drawLink(g, l, i) {
   const A = roomById(l.a), B = roomById(l.b);
   if (!A || !B || A === B || !isVisible(A) || !isVisible(B)) return;
   const p = edgePoints(A, B), selected = sel && sel.type === "link" && sel.i === i;
-  const stroke = selected ? "var(--sel)" : l.relation === "avoid" ? "#c92a2a" : "var(--ink)";
+  const stroke = selected ? "var(--sel)" : l.relation === "avoid" ? "#c92a2a" : "var(--text)";
   const grp = el("g", { class: "link", "data-i": i }, g);
   const nx = -p.uy, ny = p.ux;
   if (l.relation === "required") {
@@ -4155,8 +4229,8 @@ function drawLink(g, l, i) {
   }
   el("line", { class: "hit", x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2 }, grp);
   if (KIND_ICON[l.kind]) {
-    const b = el("g", { transform: `translate(${(p.x1 + p.x2) / 2},${(p.y1 + p.y2) / 2})`, color: l.relation === "avoid" && !selected ? "#c92a2a" : selected ? "var(--accent)" : "var(--ink)" }, grp);
-    el("circle", { r: 12, fill: "var(--panel)", stroke: "currentColor", "stroke-width": 1.2 }, b);
+    const b = el("g", { transform: `translate(${(p.x1 + p.x2) / 2},${(p.y1 + p.y2) / 2})`, color: l.relation === "avoid" && !selected ? "#c92a2a" : selected ? "var(--accent)" : "var(--text)" }, grp);
+    el("circle", { r: 12, fill: "var(--surface)", stroke: "currentColor", "stroke-width": 1.2 }, b);
     const ic = el("g", { fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round", transform: "scale(0.85)" }, b);
     ic.innerHTML = KIND_ICON[l.kind];
   }
@@ -4176,7 +4250,7 @@ function drawRoom(g, r) {
   const strokeAttrs = { stroke: selected || from ? "var(--sel)" : "rgba(0,0,0,.25)", "stroke-width": selected || from ? 4 : 1 };
   if (hostedAt.has(r.id)) {
     // Set in a room or on a link: a small badge, as the symbols of the links.
-    el("circle", { r: BADGE_R, fill: zoneOf(r) ? colorOf(r) : "#ced4da", stroke: selected ? "var(--sel)" : "var(--ink)", "stroke-width": selected ? 3 : 1.2 }, grp);
+    el("circle", { r: BADGE_R, fill: zoneOf(r) ? colorOf(r) : "#ced4da", stroke: selected ? "var(--sel)" : "var(--text)", "stroke-width": selected ? 3 : 1.2 }, grp);
     const ic = el("g", { fill: "none", stroke: "#111", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round", transform: "scale(0.85)" }, grp);
     ic.innerHTML = VERT_ICON[r.vertical] || VERT_ICON.stair;
     el("title", {}, grp).textContent = r.name;
@@ -4203,6 +4277,8 @@ function drawRoom(g, r) {
     u.textContent = fmt(shaftArea(r)) + " m²" + (n > 1 ? ` × ${n}` : "");
     return;
   }
+  // White under the bubble: its dark text reads the same in dark mode.
+  el("circle", { r: R, fill: "#fff" }, grp);
   el("circle", { r: R, fill: colorOf(r), "fill-opacity": r.exterior ? 0.35 : 0.85, ...strokeAttrs,
     "stroke-dasharray": r.exterior ? "5 4" : "" }, grp);
   if (r.isEntrance) el("circle", { r: R + 5, fill: "none", stroke: colorOf(r), "stroke-width": 2 }, grp);
@@ -4225,8 +4301,8 @@ function drawCompass() {
   let x1 = -Infinity, y0 = Infinity;
   for (const r of rs) { x1 = Math.max(x1, r.layout.x + radius(r)); y0 = Math.min(y0, r.layout.y - radius(r)); }
   const c = el("g", { transform: `translate(${x1 + 50},${y0 + 10}) rotate(${-(doc.project.northAngle || 0)})` }, g);
-  el("path", { d: "M0,-22 L7,8 L0,3 L-7,8 Z", fill: "var(--ink)" }, c);
-  const n = el("text", { y: -27, "text-anchor": "middle", "font-size": 12, fill: "var(--ink)", "font-weight": 600 }, c); n.textContent = "N";
+  el("path", { d: "M0,-22 L7,8 L0,3 L-7,8 Z", fill: "var(--text)" }, c);
+  const n = el("text", { y: -27, "text-anchor": "middle", "font-size": 12, fill: "var(--text)", "font-weight": 600 }, c); n.textContent = "N";
   if (doc.project.streetSide) {
     const sv = streetVector(), cx = rs.reduce((s, r) => s + r.layout.x, 0) / rs.length;
     let far = -Infinity;
@@ -4234,8 +4310,8 @@ function drawCompass() {
     const cy = rs.reduce((s, r) => s + r.layout.y, 0) / rs.length;
     const along = far + 40 - (cx * sv.x + cy * sv.y);
     const px = cx + sv.x * along, py = cy + sv.y * along;
-    el("line", { x1: px - sv.y * 220, y1: py + sv.x * 220, x2: px + sv.y * 220, y2: py - sv.x * 220, stroke: "var(--muted)", "stroke-width": 6, "stroke-opacity": 0.35 }, g);
-    const t = el("text", { x: px, y: py + 4, "text-anchor": "middle", "font-size": 11, fill: "var(--muted)" }, g); t.textContent = "RUE";
+    el("line", { x1: px - sv.y * 220, y1: py + sv.x * 220, x2: px + sv.y * 220, y2: py - sv.x * 220, stroke: "var(--text-muted)", "stroke-width": 6, "stroke-opacity": 0.35 }, g);
+    const t = el("text", { x: px, y: py + 4, "text-anchor": "middle", "font-size": 11, fill: "var(--text-muted)" }, g); t.textContent = "RUE";
   }
 }
 function renderDiagram() {
@@ -4754,7 +4830,7 @@ const SITE_FIELDS = [
 function siteValue(k) { const site = doc.site || {}; return k.startsWith("setback.") ? (site.setbacks || {})[k.slice(8)] : site[k]; }
 function sitePanel() {
   const field = ([k, label, type]) => type === "checkbox"
-    ? `<label style="color:var(--ink)"><input type="checkbox" data-site="${k}" style="width:auto"${siteValue(k) ? " checked" : ""}> ${label}</label>`
+    ? `<label style="color:var(--text)"><input type="checkbox" data-site="${k}" style="width:auto"${siteValue(k) ? " checked" : ""}> ${label}</label>`
     : `<label>${label}</label><input data-site="${k}" type="${type}"${type === "number" ? ' step="any" min="0"' : ""} value="${esc(siteValue(k) ?? "")}">`;
   const F = Object.fromEntries(SITE_FIELDS.map((f) => [f[0], field(f)]));
   const row = (...k) => `<div class="row">${k.map((x) => `<div>${F[x]}</div>`).join("")}</div>`;
@@ -4849,7 +4925,7 @@ function projectPanel(s) {
     <label>Catégorie</label><select id="projCat">${Object.entries(PROJECT_CATEGORIES).map(([k, c]) => `<option value="${k}"${c === projectCategory() ? " selected" : ""}>${esc(tr(c.name))}</option>`).join("")}</select>
     <p class="hint">Règle les superficies usuelles de chaque type de pièce (gamme vérifiée${projectCategory().min > 1 ? `, minimums de superficie +${Math.round((projectCategory().min - 1) * 100)} %` : ""}) ; la changer ajuste les superficies du diagramme en proportion.</p>${(() => { const n = doc.rooms.filter((r) => { const g = categoryRange(r); return g && r.area > 0 && (r.area < g.lo - 0.05 || r.area > g.hi + 0.05); }).length; return n ? `<button id="catFit">Ramener ${n} pièce${n > 1 ? "s" : ""} dans la gamme</button>` : ""; })()}
     <label>Coefficient brut / net</label><input data-p="grossFactor" type="number" step="0.01" min="1" value="${esc(p.grossFactor ?? 1.15)}">
-    <label style="color:var(--ink)"><input type="checkbox" id="autoCirc" style="width:auto"${p.autoCirculation === false ? "" : " checked"}> Ajouter passages et corridors</label>
+    <label style="color:var(--text)"><input type="checkbox" id="autoCirc" style="width:auto"${p.autoCirculation === false ? "" : " checked"}> Ajouter passages et corridors</label>
     <p class="hint">Sur chaque étage où 3 pièces ou plus (2 logements ou plus) doivent être desservies chacune.</p>
 </section>
     <section><h2>Site</h2>
@@ -4859,7 +4935,7 @@ function projectPanel(s) {
       return `<div class="row" style="margin-bottom:4px"><input data-lvl="${i}" data-f="name" value="${esc(l.name)}">
       <input data-lvl="${i}" data-f="elevation" type="number" step="0.1" value="${esc(l.elevation ?? 0)}" title="Élévation (m)" style="flex:0 0 72px">
       <input data-lvl="${i}" data-f="count" type="number" min="1" step="1" value="${esc(l.count || 1)}" title="Nombre d'étages identiques" style="flex:0 0 52px">
-      <button data-lvldel="${esc(l.id)}" title="${used ? "Des pièces sont à cet étage" : "Retirer l'étage"}" style="flex:0 0 34px"${used ? " disabled" : ""}>×</button></div>`; }).join("")}
+      <button data-lvldel="${esc(l.id)}" title="${used ? "Des pièces sont à cet étage" : "Retirer l'étage"}" style="flex:0 0 44px;padding:0"${used ? " disabled" : ""}>×</button></div>`; }).join("")}
     <button id="addLevel">+ Étage</button></section>
     <section><h2>Cages d'escalier et d'ascenseur</h2>
     <p class="hint">Dimensions fixes, hors tout, selon la sécurité incendie et l'accès ; le plan et les superficies les prennent telles quelles. Une tour, ou plus de 3 étages hors sol, prend les lignes « plus de 3 étages ».</p>
@@ -4867,8 +4943,8 @@ function projectPanel(s) {
     ${SHAFTS.map((k) => { const o = (p.shafts || {})[k.id] || {}; return `<tr title="${esc(k.src)}"><td>${esc(k.name)}</td><td><input data-shaft="${k.id}" data-f="w" type="number" step="0.05" min="1" value="${esc(o.w ?? k.w)}"></td><td><input data-shaft="${k.id}" data-f="d" type="number" step="0.05" min="1" value="${esc(o.d ?? k.d)}"></td></tr>`; }).join("")}</table>
     <p class="hint">Survole une ligne pour sa source (CNB, CCQ chapitre Bâtiment, CSA B44).</p></section>
     <section><h2>Zones</h2>
-    ${zones().map((z, i) => `<div class="row" style="margin-bottom:4px"><input type="color" data-z="${i}" data-f="color" value="${esc(z.color || "#adb5bd")}" style="flex:0 0 36px;padding:0;height:28px">
-      <input data-z="${i}" data-f="name" value="${esc(z.name)}"><select data-z="${i}" data-f="privacy" style="flex:0 0 100px">${opt({ public: "Public", "semi-private": "Semi-privé", private: "Privé" }, z.privacy)}</select></div>`).join("")}
+    ${zones().map((z, i) => `<div class="row" style="margin-bottom:4px"><input type="color" data-z="${i}" data-f="color" value="${esc(z.color || "#adb5bd")}" style="flex:0 0 36px;padding:0;height:40px">
+      <input data-z="${i}" data-f="name" value="${esc(z.name)}"><select data-z="${i}" data-f="privacy" style="flex:0 0 124px">${opt({ public: "Public", "semi-private": "Semi-privé", private: "Privé" }, z.privacy)}</select></div>`).join("")}
 </section>
     <section><h2>Vérification</h2>
     <div id="problemsBox"></div></section>
@@ -4918,7 +4994,7 @@ function roomPanel(s, r) {
   const lv = doc.levels;
   const vert = r.vertical ? `<label>Type</label>
     <div class="relpick">${Object.entries(VERTICALS).map(([k, v]) => `<button data-vert="${k}" class="${k === r.vertical ? "on" : ""}"><svg width="18" height="18" viewBox="-11 -11 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${VERT_ICON[k]}</svg>${v}</button>`).join("")}</div>
-    <label>Étages desservis</label><div class="row" style="flex-wrap:wrap">${lv.map((l) => `<label style="margin:0;color:var(--ink);flex:0 0 auto;padding-right:10px"><input type="checkbox" data-vl="${esc(l.id)}" style="width:auto"${onLevel(r, l.id) ? " checked" : ""}> ${esc(l.name)}</label>`).join("") || "<span class='hint'>Ajoute des étages d'abord.</span>"}</div>` : "";
+    <label>Étages desservis</label><div class="row" style="flex-wrap:wrap">${lv.map((l) => `<label style="margin:0;color:var(--text);flex:0 0 auto;padding-right:10px"><input type="checkbox" data-vl="${esc(l.id)}" style="width:auto"${onLevel(r, l.id) ? " checked" : ""}> ${esc(l.name)}</label>`).join("") || "<span class='hint'>Ajoute des étages d'abord.</span>"}</div>` : "";
   const hosts = r.vertical && r.host ? Object.entries(r.host).map(([k, h]) => `<div class="row" style="align-items:center"><span>${esc(levelById(k)?.name || "")} : ${Array.isArray(h) ? "entre " + h.map((x) => esc(roomById(x)?.name || x)).join(" et ") : "dans " + esc(roomById(h)?.name || h)}</span><button data-unhost="${esc(k)}" title="En faire une bulle à cet étage">Retirer</button></div>`).join("") : "";
   const circ = r.circulation ? `<p class="hint">Superficie calculée sur le plan : environ ${fmt(circEstimate(r))} m² (coefficient brut / net ${fmt(doc.project.grossFactor || 1)}, selon le type de bâtiment).</p>` : "";
   const nm = roomNorm(r);
@@ -4936,10 +5012,10 @@ function roomPanel(s, r) {
     ${r.vertical || r.unit || r.isModel ? "" : `<label>Type de pièce</label><select data-k="category"><option value="">Auto : ${esc(ROOM_CATEGORIES[roomCategory({ ...r, category: undefined })] || "—")}</option>${Object.entries(ROOM_CATEGORIES).map(([k, n]) => `<option value="${k}"${k === r.category ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`}
     <label>Zone</label><select data-k="zone"><option value="">—</option>${zones().map((z) => `<option value="${esc(z.id)}"${z.id === r.zone ? " selected" : ""}>${esc(z.name)}</option>`).join("")}</select>
     ${r.inModel ? `<p class="hint">Pièce de ${esc(roomById(r.inModel)?.name || "")} : sur aucun étage, elle détaille les logements de ce modèle.</p>` : ""}${r.vertical || r.inModel ? "" : `<label>Étage</label><select data-k="level"><option value="">—</option>${lv.map((l) => `<option value="${esc(l.id)}"${l.id === r.level ? " selected" : ""}>${esc(l.name)}</option>`).join("")}</select>`}
-    ${r.vertical || r.circulation ? "" : `<label>Orientation voulue</label><div class="row">${Object.entries(DIRS).map(([k, n]) => `<label style="margin:0;color:var(--ink)"><input type="checkbox" data-o="${k}" style="width:auto"${(r.orientation || []).includes(k) ? " checked" : ""}> ${n}</label>`).join("")}</div>
-    <div class="row" style="margin-top:6px"><label style="margin:0;color:var(--ink)"><input type="checkbox" data-b="isEntrance" style="width:auto"${r.isEntrance ? " checked" : ""}> Entrée</label>
-    <label style="margin:0;color:var(--ink)" title="Extérieur, garage ou stationnement : hors superficie brute"><input type="checkbox" data-b="exterior" style="width:auto"${r.exterior ? " checked" : ""}> Hors brut</label>
-    ${projectType().units || r.unit ? `<label style="margin:0;color:var(--ink)" title="Compté dans le nombre de logements"><input type="checkbox" data-b="unit" style="width:auto"${r.unit ? " checked" : ""}> Logement</label>` : ""}</div>`}
+    ${r.vertical || r.circulation ? "" : `<label>Orientation voulue</label><div class="row">${Object.entries(DIRS).map(([k, n]) => `<label style="margin:0;color:var(--text)"><input type="checkbox" data-o="${k}" style="width:auto"${(r.orientation || []).includes(k) ? " checked" : ""}> ${n}</label>`).join("")}</div>
+    <div class="row" style="margin-top:6px"><label style="margin:0;color:var(--text)"><input type="checkbox" data-b="isEntrance" style="width:auto"${r.isEntrance ? " checked" : ""}> Entrée</label>
+    <label style="margin:0;color:var(--text)" title="Extérieur, garage ou stationnement : hors superficie brute"><input type="checkbox" data-b="exterior" style="width:auto"${r.exterior ? " checked" : ""}> Hors brut</label>
+    ${projectType().units || r.unit ? `<label style="margin:0;color:var(--text)" title="Compté dans le nombre de logements"><input type="checkbox" data-b="unit" style="width:auto"${r.unit ? " checked" : ""}> Logement</label>` : ""}</div>`}
     ${r.unit ? unitModelHtml(r) : ""}
     <label>Exigences et options</label>
     <div id="reqs">${(r.requirements || []).map((q, i) => `<div class="req"><input data-q="${i}" data-f="text" value="${esc(q.text)}">
@@ -7232,7 +7308,7 @@ function planSvgText(B, opts = {}) {
   const extra = `<g transform="translate(0,${H - 22})"><line x1="0" y1="0" x2="${tens}" y2="0" stroke="${ink}" stroke-width="2"/><line x1="0" y1="-4" x2="0" y2="4" stroke="${ink}"/><line x1="${tens / 2}" y1="-3" x2="${tens / 2}" y2="3" stroke="${ink}"/><line x1="${tens}" y1="-4" x2="${tens}" y2="4" stroke="${ink}"/><text x="${tens + 6}" y="4" font-size="11" fill="${ink}">10 m</text></g>` +
     `<g transform="translate(${Wpx - 20},50) rotate(${deg.toFixed(1)})"><path d="M0,-16 L6,8 L0,3 L-6,8 Z" fill="${ink}"/><text y="-20" text-anchor="middle" font-size="11" font-weight="700" fill="${ink}" transform="rotate(${(-deg).toFixed(1)},0,-24)">N</text></g>`;
   const attrs = opts.export ? `width="${Wpx.toFixed(0)}" height="${H.toFixed(0)}"` : `width="100%" height="100%" preserveAspectRatio="xMidYMid meet"`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" ${attrs} viewBox="-10 0 ${(Wpx + 20).toFixed(0)} ${H.toFixed(0)}" font-family="Segoe UI, Arial, sans-serif"><rect x="-10" y="0" width="${(Wpx + 20).toFixed(0)}" height="${H.toFixed(0)}" fill="#ffffff"/><defs><pattern id="planSpare" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#f1f3f5"/><line x1="0" y1="0" x2="0" y2="8" stroke="#ced4da" stroke-width="2"/></pattern></defs>${parts.join("")}${extra}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" ${attrs} viewBox="-10 0 ${(Wpx + 20).toFixed(0)} ${H.toFixed(0)}" font-family="Space Grotesk, Segoe UI, Arial, sans-serif"><rect x="-10" y="0" width="${(Wpx + 20).toFixed(0)}" height="${H.toFixed(0)}" fill="#ffffff"/><defs><pattern id="planSpare" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#f1f3f5"/><line x1="0" y1="0" x2="0" y2="8" stroke="#ced4da" stroke-width="2"/></pattern></defs>${parts.join("")}${extra}</svg>`;
 }
 // The plan in metres, as kept in the programme (plans) and read by a plug-in.
 function planRecord(B) {
@@ -7735,7 +7811,7 @@ if (window.chrome && window.chrome.webview) window.chrome.webview.addEventListen
 })();
 
 // ---------- start ----------
-document.title = $("appTitle").textContent = tr(APP_TITLE);
+document.title = tr(APP_TITLE);
 // The last project open comes back behind the start window. A programme kept by a former version
 // (one per browser, under STORE) becomes the first project.
 (function start() {

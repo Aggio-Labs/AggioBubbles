@@ -1,0 +1,4 @@
+<!-- favicon.svg: the provisional mark of Bandolo, three linked bubbles, in its green. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#0b6b62" stroke="#0b6b62" stroke-width="2.4">
+  <path d="M11 12 24 8M12 14 22 25"/><circle cx="11" cy="13" r="7"/><circle cx="25" cy="8" r="3.6"/><circle cx="22" cy="25" r="4.6"/>
+</svg>
