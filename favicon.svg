@@ -1,4 +1,8 @@
-<!-- favicon.svg: the provisional mark of Bandolo, three linked bubbles, in its green. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#0b6b62" stroke="#0b6b62" stroke-width="2.4">
-  <path d="M11 12 24 8M12 14 22 25"/><circle cx="11" cy="13" r="7"/><circle cx="25" cy="8" r="3.6"/><circle cx="22" cy="25" r="4.6"/>
+<!-- favicon.svg: the icon of Bandolo, its mark (three linked bubbles) in white on its green.
+     The PNG files of icons/ and favicon.ico are drawn from it, without the round corners for the phones. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <rect width="48" height="48" rx="10.5" fill="#0b6b62"/>
+  <g transform="translate(24 24) scale(1.08) translate(-16.3 -17)" fill="#fff" stroke="#fff" stroke-width="2.4">
+    <path d="M11 12 24 8M12 14 22 25"/><circle cx="11" cy="13" r="7"/><circle cx="25" cy="8" r="3.6"/><circle cx="22" cy="25" r="4.6"/>
+  </g>
 </svg>
