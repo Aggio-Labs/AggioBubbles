@@ -16,7 +16,7 @@ Il est indépendant d'AggioAssistant : AggioAssistant n'a qu'un bouton qui ouvre
 | `app.html` | L'éditeur : projets, diagramme, plan, matrice d'adjacence, superficies, fiches-locaux, rapport, import et export JSON |
 | `app-menu.css` | L'apparence du menu de la barre qui mène aux autres applications, copiée de `assets/web` de `Aggio-Labs/.github`, comme son HTML dans les deux pages |
 | `fonts/` | Space Grotesk, la police d'Aggio Labs, et sa licence |
-| `favicon.svg` | Le logo de Bandolo, provisoire, aussi intégré aux deux pages |
+| `favicon.svg`, `favicon.ico`, `icons/` | L'icône de Bandolo (onglets, favoris, écran d'accueil d'un téléphone) : son logo, aussi intégré aux deux pages ; les autres sont tirées de `favicon.svg` |
 | `programme.schema.json` | Le format `aggioassistant.programme/1` (JSON Schema), unités SI |
 | `exemple-maison.json` | Une maison exemple, aussi intégrée à l'éditeur |
 | `CNAME` | Le domaine du site, lu par GitHub Pages ; son enregistrement DNS est un CNAME vers `aggio-labs.github.io` |
